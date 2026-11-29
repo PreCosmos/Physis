@@ -1,7 +1,7 @@
 "AppBuild"
 {
 	"AppID" "4673680"
-	"Desc" "Physis 1.0.0 - production release, Linux and Windows, fifteen levels"
+	"Desc" "Physis 1.0.0 - Steam achievements (26) and surround sound, Linux and Windows"
 	"ContentRoot" "../../Build/"
 	"BuildOutput" "../../Build/SteamOutput/"
 	"SetLive" ""
