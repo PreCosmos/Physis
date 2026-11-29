@@ -19,6 +19,10 @@ call "%LOCAL%\Tools\package_physis_windows.bat" > "%LOCAL%\package_windows.log" 
 set RC=%ERRORLEVEL%
 copy /y "%LOCAL%\package_windows.log" "%SHARE%\vm_package_uat.log" > nul
 if not "%RC%"=="0" (echo PACKAGE FAILED %RC% >> "%LOG%" & exit /b 1)
+rem -IgnoreCookErrors lets the two editor-only Movie Render Queue widgets fail (cook exit code 1); anything worse,
+rem such as a cook that crashed or stalled for memory (exit code 3), must not reach Steam.
+findstr /r /c:"UnrealEditor-Cmd.exe, ExitCode=[2-9]" /c:"UnrealEditor-Cmd.exe, ExitCode=1[0-9]" /c:"UnrealEditor-Cmd.exe, ExitCode=-" /c:"Cook stalled" /c:"=== Critical error: ===" "%LOCAL%\package_windows.log" > nul
+if not errorlevel 1 (echo COOK FAILED: the cook crashed or stalled, see vm_package_uat.log >> "%LOG%" & exit /b 1)
 robocopy "%LOCAL%\Build\Windows" "%SHARE%\Build\Windows" /MIR /MT:16 /R:2 /W:2 /NFL /NDL /NP >> "%LOG%" 2>&1
 if errorlevel 8 (echo COPYBACK FAILED >> "%LOG%" & exit /b 1)
 echo PACKAGE DONE %DATE% %TIME% >> "%LOG%"
