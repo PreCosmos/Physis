@@ -29,6 +29,8 @@ import pathlib
 
 import unreal
 
+import physis_story_rays
+
 import physis_arche_lore as lore
 import physis_arche_plan as plan
 import physis_gameplay_tools as game
@@ -877,6 +879,7 @@ def place(ground, save=True):
     voices(p)
     tutorials(p)
     rays = base.divinity_rays(p)
+    story_rays = physis_story_rays.place(LEVEL)  # the main story's green rays (physis_story_rays.py)
     sounds = sound_scape(p)
     arrival_off()
     raised = p.fit()

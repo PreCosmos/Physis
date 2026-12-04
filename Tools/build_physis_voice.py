@@ -1,6 +1,6 @@
 """Generates Divinity's narration with Kokoro, then gives it her reverb.
 
-Run with the Kokoro venv: python build_physis_voice.py MODELS_DIR OUTPUT_DIR [--samples] [--center] [--conclave] [--grove] [--arche] [--halcyon] [--hesper] [--morrow]
+Run with the Kokoro venv: python build_physis_voice.py MODELS_DIR OUTPUT_DIR [--samples] [--center] [--conclave] [--grove] [--arche] [--halcyon] [--hesper] [--morrow] [--asteria] [--threshold] [--ardent] [--aithra] [--fallow] [--eschatia] [--mneme]
 Text comes from Content/Python/physis_lore.py. Output is 44.1 kHz stereo wav.
 --conclave voices level 3 from Content/Python/physis_conclave_lore.py into OUTPUT_DIR (Art/Audio/Conclave/Voice):
 Divinity's scans and arrival line, then every page of every person in that person's own voice, set in a
@@ -95,9 +95,40 @@ LOUDNESS = ('loudnorm=I=-20:TP=-1:LRA=20,acompressor=threshold=-28dB:ratio=3:att
             'loudnorm=I=-12:TP=-1:LRA=9,aformat=channel_layouts=stereo')
 
 
+# Words the engine (espeak's phonemes) says the wrong way for their sense, found by listing how every voiced line would
+# be said (Saved/Sweep/text/say_audit.py, 2026-11-28). Each is respelt for the engine only; the text on screen does not
+# change. The verb "use" was said as the noun ("yooss that one, then strike") in every guarded enemy's entry.
+SAID = (
+    ('other machines live', 'other machines liv'), ('of a war and live', 'of a war and liv'), ('people live here', 'people liv here'),
+    ('Nobody lives here', 'Nobody livz here'), ('keeper lives here', 'keeper livz here'),
+    ('drum wound with', 'drum wownd with'), ('and wound by hand', 'and wownd by hand'), ('then wound it', 'then wownd it'),
+    ('barricades close the', 'barricades cloze the'), ('some close again', 'some cloze again'), ('the bores close', 'the bores cloze'),
+    ('close the wound', 'cloze the wound'), ('Close the wound', 'Cloze the wound'), ('or close them with', 'or cloze them with'),
+    ('Holt read it', 'Holt red it'), ('Maren read it', 'Maren red it'), ('Mah-ren read it', 'Mah-ren red it'), ('Read by ', 'Red by '),
+    ('minutes, read whole', 'minutes, red whole'), ('Concord', 'Konkord'), ('A breaker uses one', 'A breaker yoozes one'),
+)
+# "use" after one of these is the noun ("no use to anyone"); anywhere else it is the verb.
+USE_IS_NOUN_AFTER = ('a', 'no', 'the', 'its', 'of', 'any', 'some', 'much', 'little', 'in')
+
+
+def said(text):
+    """`text` as the engine must be given it (after a level's own name spellings)."""
+    for old, new in SAID:
+        text = text.replace(old, new)
+
+    def use(match):
+        before = text[:match.start()].split()
+        last = before[-1].lower().strip('.,;:!?"\'') if before else ''
+        if last in USE_IS_NOUN_AFTER:
+            return match.group(0)
+        return ('Y' if match.group(0)[0] == 'U' else 'y') + 'ooz'
+    return re.sub(r'\b[Uu]se\b', use, text)
+
+
 def speak(engine, text, voice, target, effect=EFFECT, spoken=SPOKEN, speed=SPEED, room=None, scratch=None):
     for old, new in spoken:
         text = text.replace(old, new)
+    text = said(text)
     audio, rate = engine.create(text.replace('~', ' '), voice=voice, speed=speed, lang='en-gb' if voice[0] == 'b' else 'en-us')
     # With `scratch` the raw take and the finished wav are made there and the wav is moved into place last, so
     # a stopped run leaves nothing stray, and no half-written wav that the next run would skip as done.
@@ -262,6 +293,95 @@ def morrow(engine, out):
             print(name, flush=True)
 
 
+# Respelt only where the engine misreads a name. Hyphens make it stress every part and read a final 'a' as the letter
+# ('Ass-teer-ee-a' came out 'Ass-teer-ee-AY'), so the respellings are single words; Asteria and Corrah read right as
+# written (2026-11-21).
+ASTERIA_SPOKEN = (('Caedra', 'Kaydra'), ('Ysel', 'Eesell'), ('Ithril', 'Ith-rill'), ('Ithe', 'Eetha'),
+                  ('Hollin', 'Hollin'), ('Orrery', 'Orrery'), ('Averted', 'Averted')) + ARCHE_SPOKEN
+
+
+def asteria(engine, out):
+    """Level 9: morrow()'s method with Asteria's lore and spellings: arche()'s scans and pages, then the Veiled's words
+    as they wake and Caedra's lines in the final stage (lore.voiced_lines())."""
+    import physis_asteria_lore as lore
+    arche(engine, out, lore, lore.asteria_entries() + [('Story',) + tuple(lore.WITHIN_LINE)], ASTERIA_SPOKEN)
+    only = [re.sub(r'\.wav$', '', p) for p in sys.argv[sys.argv.index('--only') + 1].split(',')] if '--only' in sys.argv else None
+    with tempfile.TemporaryDirectory() as scratch:
+        scratch = pathlib.Path(scratch)
+        spaces = {}
+        for title, text, voice, kind in lore.voiced_lines():
+            name = voice_name(title)
+            target = out / (name + '.wav')
+            if target.exists() or (only and not any(fnmatch.fnmatch(name, pattern) for pattern in only)):
+                continue
+            speed, chain, space = KINDS[kind]
+            if kind not in spaces:
+                path = scratch / ('Room_%s.wav' % kind)
+                spaces[kind] = (path, room(path, **space))
+            path, seconds = spaces[kind]
+            effect = '[0:a]%s,apad=pad_dur=%.2f,pan=stereo|c0=c0|c1=c0[v];[v][1:a]afir=irnorm=-1,%s' % (chain, seconds, LOUDNESS)
+            speak(engine, text.replace('...', ','), voice, target, effect, ASTERIA_SPOKEN, speed * .96, path, scratch)
+            print(name, flush=True)
+
+
+# Asteria's names (Asteria, Caedra, Ysel) as Asteria's own lines say them: ASTERIA_SPOKEN's single-word respellings
+# (2026-11-21; the hyphenated ones had stressed every part and read Asteria's final 'a' as the letter).
+THRESHOLD_SPOKEN = (('Threshold', 'Threshold'), ('Vaelun', 'Vay-loon'), ('Maren', 'Mah-ren'), ('Halcyon', 'Halsee-on'), ('Cassian', 'Cassian'),
+                    ('Petra', 'Petra'), ('2187', 'twenty-one eighty-seven'), ('Kairos', 'Kaiross')) + ASTERIA_SPOKEN
+
+
+def threshold(engine, out):
+    """Level 10: asteria()'s method with the Threshold's lore and spellings: arche()'s scans and pages, then Maren's
+    words at the wall and every speaker's lines in the table's two stages (lore.voiced_lines())."""
+    import physis_threshold_lore as lore
+    arche(engine, out, lore, lore.threshold_entries(), THRESHOLD_SPOKEN)
+    only = [re.sub(r'\.wav$', '', p) for p in sys.argv[sys.argv.index('--only') + 1].split(',')] if '--only' in sys.argv else None
+    with tempfile.TemporaryDirectory() as scratch:
+        scratch = pathlib.Path(scratch)
+        spaces = {}
+        for title, text, voice, kind in lore.voiced_lines():
+            name = voice_name(title)
+            target = out / (name + '.wav')
+            if target.exists() or (only and not any(fnmatch.fnmatch(name, pattern) for pattern in only)):
+                continue
+            speed, chain, space = KINDS[kind]
+            if kind not in spaces:
+                path = scratch / ('Room_%s.wav' % kind)
+                spaces[kind] = (path, room(path, **space))
+            path, seconds = spaces[kind]
+            effect = '[0:a]%s,apad=pad_dur=%.2f,pan=stereo|c0=c0|c1=c0[v];[v][1:a]afir=irnorm=-1,%s' % (chain, seconds, LOUDNESS)
+            speak(engine, text.replace('...', ','), voice, target, effect, THRESHOLD_SPOKEN, speed * .96, path, scratch)
+            print(name, flush=True)
+
+
+ARDENT_SPOKEN = (('Ardent', 'Ardent'), ('Calder', 'Call-der'), ('Ezra', 'Ez-ra'), ('Petra', 'Petra'), ('Kairos', 'Kaiross'), ('Halcyon', 'Halsee-on'),
+                 ('Morrow', 'Morrow'), ('Meridian', 'Meridian'), ('Tally', 'Tally')) + ARCHE_SPOKEN
+
+
+def ardent(engine, out):
+    """Level 11: threshold()'s method with Ardent's lore and spellings: arche()'s scans and pages (Calder on the
+    loudspeakers in the 'radio' kind), then Calder's lines in his stage at the console (lore.voiced_lines())."""
+    import physis_ardent_lore as lore
+    arche(engine, out, lore, lore.ardent_entries(), ARDENT_SPOKEN)
+    only = [re.sub(r'\.wav$', '', p) for p in sys.argv[sys.argv.index('--only') + 1].split(',')] if '--only' in sys.argv else None
+    with tempfile.TemporaryDirectory() as scratch:
+        scratch = pathlib.Path(scratch)
+        spaces = {}
+        for title, text, voice, kind in lore.voiced_lines():
+            name = voice_name(title)
+            target = out / (name + '.wav')
+            if target.exists() or (only and not any(fnmatch.fnmatch(name, pattern) for pattern in only)):
+                continue
+            speed, chain, space = KINDS[kind]
+            if kind not in spaces:
+                path = scratch / ('Room_%s.wav' % kind)
+                spaces[kind] = (path, room(path, **space))
+            path, seconds = spaces[kind]
+            effect = '[0:a]%s,apad=pad_dur=%.2f,pan=stereo|c0=c0|c1=c0[v];[v][1:a]afir=irnorm=-1,%s' % (chain, seconds, LOUDNESS)
+            speak(engine, text, voice, target, effect, ARDENT_SPOKEN, speed * .96, path, scratch)
+            print(name, flush=True)
+
+
 def arche(engine, out, lore=None, entries=None, spellings=None):
     """Level 5: grove()'s method with Arche's lore and spellings (the AL respelt as in the Conclave)."""
     if lore is None:
@@ -298,6 +418,105 @@ def arche(engine, out, lore=None, entries=None, spellings=None):
             print(name, flush=True)
 
 
+AITHRA_SPOKEN = (('Aithra', 'Eyethra'), ('Sarel', 'Sarell'), ('Gnomon', 'Nohmon'), ('Kairos', 'Kaiross')) + THRESHOLD_SPOKEN
+
+
+def aithra(engine, out):
+    """Level 12: arche()'s scans and pages with Aithra's lore and spellings (Sarel through the voice-stones in the
+    'radio' kind). Aithra has no spoken stage."""
+    import physis_aithra_lore as lore
+    arche(engine, out, lore, lore.aithra_entries(), AITHRA_SPOKEN)
+
+
+FALLOW_SPOKEN = (('Fallow', 'Fallow'), ('Adaeze', 'Adayzay'), ('Ifeoma', 'Eefohma'), ('Lido', 'Leedo'), ('Maren', 'Mah-ren'), ('Morrow', 'Morrow'),
+                 ('Ilse', 'Ilsa'), ('Meridian', 'Meridian'), ('Cassian', 'Cassian'), ('Kairos', 'Kaiross')) + ARCHE_SPOKEN
+
+
+def fallow(engine, out):
+    """Level 13: ardent()'s method with Fallow's lore and spellings: arche()'s scans and pages (Roth on the horns in the
+    'radio' kind), then Roth's lines in the stage at the Redoubt's door (lore.voiced_lines())."""
+    import physis_fallow_lore as lore
+    arche(engine, out, lore, lore.fallow_entries(), FALLOW_SPOKEN)
+    only = [re.sub(r'\.wav$', '', p) for p in sys.argv[sys.argv.index('--only') + 1].split(',')] if '--only' in sys.argv else None
+    with tempfile.TemporaryDirectory() as scratch:
+        scratch = pathlib.Path(scratch)
+        spaces = {}
+        for title, text, voice, kind in lore.voiced_lines():
+            name = voice_name(title)
+            target = out / (name + '.wav')
+            if target.exists() or (only and not any(fnmatch.fnmatch(name, pattern) for pattern in only)):
+                continue
+            speed, chain, space = KINDS[kind]
+            if kind not in spaces:
+                path = scratch / ('Room_%s.wav' % kind)
+                spaces[kind] = (path, room(path, **space))
+            path, seconds = spaces[kind]
+            effect = '[0:a]%s,apad=pad_dur=%.2f,pan=stereo|c0=c0|c1=c0[v];[v][1:a]afir=irnorm=-1,%s' % (chain, seconds, LOUDNESS)
+            speak(engine, text, voice, target, effect, FALLOW_SPOKEN, speed * .96, path, scratch)
+            print(name, flush=True)
+
+
+ESCHATIA_SPOKEN = (('Eschatia', 'Eskah-teea'), ('Serith', 'Sehrith'), ('Ione', 'Eye-ohnee'), ('Thale', 'Thah-lay'), ('Othen', 'Oh-then'), ('Mirel', 'Mirrell'),
+                   ('Kessun', 'Kessoon'), ('2301', 'twenty-three oh one')) + THRESHOLD_SPOKEN
+
+
+def eschatia(engine, out):
+    """Level 14: fallow()'s method with Eschatia's lore and spellings: arche()'s scans and pages, then Serith's lines in
+    the stage at her seat on the Watch (lore.voiced_lines())."""
+    import physis_eschatia_lore as lore
+    arche(engine, out, lore, lore.eschatia_entries(), ESCHATIA_SPOKEN)
+    only = [re.sub(r'\.wav$', '', p) for p in sys.argv[sys.argv.index('--only') + 1].split(',')] if '--only' in sys.argv else None
+    with tempfile.TemporaryDirectory() as scratch:
+        scratch = pathlib.Path(scratch)
+        spaces = {}
+        for title, text, voice, kind in lore.voiced_lines():
+            name = voice_name(title)
+            target = out / (name + '.wav')
+            if target.exists() or (only and not any(fnmatch.fnmatch(name, pattern) for pattern in only)):
+                continue
+            speed, chain, space = KINDS[kind]
+            if kind not in spaces:
+                path = scratch / ('Room_%s.wav' % kind)
+                spaces[kind] = (path, room(path, **space))
+            path, seconds = spaces[kind]
+            effect = '[0:a]%s,apad=pad_dur=%.2f,pan=stereo|c0=c0|c1=c0[v];[v][1:a]afir=irnorm=-1,%s' % (chain, seconds, LOUDNESS)
+            speak(engine, text, voice, target, effect, ESCHATIA_SPOKEN, speed * .96, path, scratch)
+            print(name, flush=True)
+
+
+MNEME_SPOKEN = (('Mneme', 'Neemee'), ('Plover', 'Pluvver'), ('Skua', 'Skewa'), ('Adaeze', 'Adayzay'), ('Ifeoma', 'Eefohma'), ('Cassian', 'Cassian'))\
+    + ESCHATIA_SPOKEN
+
+
+def mneme(engine, out):
+    """Level 15: eschatia()'s method with Mneme's lore and spellings: arche()'s scans and pages, then everything spoken
+    outside conversations (lore.voiced_lines(): the Heart's stage, The Weight, the years, the Edge, the closing). A
+    line with a kind of None is narration: Divinity's own voice and space."""
+    import physis_mneme_lore as lore
+    arche(engine, out, lore, lore.mneme_entries(), MNEME_SPOKEN)
+    only = [re.sub(r'\.wav$', '', p) for p in sys.argv[sys.argv.index('--only') + 1].split(',')] if '--only' in sys.argv else None
+    with tempfile.TemporaryDirectory() as scratch:
+        scratch = pathlib.Path(scratch)
+        spaces = {}
+        for title, text, voice, kind in lore.voiced_lines():
+            name = voice_name(title)
+            target = out / (name + '.wav')
+            if target.exists() or (only and not any(fnmatch.fnmatch(name, pattern) for pattern in only)):
+                continue
+            if kind is None:
+                speak(engine, text, VOICE, target, spoken=MNEME_SPOKEN, scratch=scratch)
+                print(name, flush=True)
+                continue
+            speed, chain, space = KINDS[kind]
+            if kind not in spaces:
+                path = scratch / ('Room_%s.wav' % kind)
+                spaces[kind] = (path, room(path, **space))
+            path, seconds = spaces[kind]
+            effect = '[0:a]%s,apad=pad_dur=%.2f,pan=stereo|c0=c0|c1=c0[v];[v][1:a]afir=irnorm=-1,%s' % (chain, seconds, LOUDNESS)
+            speak(engine, text, voice, target, effect, MNEME_SPOKEN, speed * .96, path, scratch)
+            print(name, flush=True)
+
+
 def main():
     models, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
@@ -327,6 +546,27 @@ def main():
         return
     if '--morrow' in sys.argv:
         morrow(engine, out)
+        return
+    if '--asteria' in sys.argv:
+        asteria(engine, out)
+        return
+    if '--threshold' in sys.argv:
+        threshold(engine, out)
+        return
+    if '--ardent' in sys.argv:
+        ardent(engine, out)
+        return
+    if '--aithra' in sys.argv:
+        aithra(engine, out)
+        return
+    if '--fallow' in sys.argv:
+        fallow(engine, out)
+        return
+    if '--eschatia' in sys.argv:
+        eschatia(engine, out)
+        return
+    if '--mneme' in sys.argv:
+        mneme(engine, out)
         return
     rows = all_entries()
     if '--center' in sys.argv:

@@ -155,7 +155,7 @@ def open_ground(p, drones, others, taken, ground, world):
             if index in used or (spread_out and index % stride != stride // 2):
                 continue
             element = elements[len(placed) % len(elements)]
-            hover = lore.MONSTERS[element][2] + 20.0   # DroneHover keeps its lowest point 20 cm off the ground
+            hover = lore.MONSTERS[element][2] + 20.0   # 20 cm clear: in Play a monster settles onto the ground (standing.py)
             spot = None
             for ring in rings:
                 for k in range(8):

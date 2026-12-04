@@ -24,7 +24,7 @@ MORROW_SCANS = (
     ('Rooms', 'The Pass Chapel', 'Divinity speaks. Morrow, on Earth: a valley high in the northern mountains. The chapel on the pass, where travellers stopped to give thanks for getting over. The current that carried you here returns to the Center from this pool. This is a Still Point.', (-494, 10, None), True),
     ('Rooms', 'The Orchard Road', 'Divinity speaks. Apple trees in rows, every twig furred white. The fruit was never picked; it hangs frozen, the colour of the hour before sunrise. Something is holding this whole valley still.', (-420, 30, None), True),
     ('Rooms', 'The Mill House', 'Divinity speaks. The miller\'s house by the pond, and the only chimney in the valley with smoke coming out of it. Someone here keeps a fire. Someone here is not Stilled.', (-296, -10, None), True),
-    ('Rooms', 'Edda\'s Bench', 'Divinity speaks. A bench by the frozen millpond, with a small brass plate on its back. A name is cut in it, and two dates twenty years old.', (-222, -34, None), True),
+    ('Rooms', 'Edda\'s Bench', 'Divinity speaks. A bench by the frozen millpond, with a small brass plate on its back. A name is cut in it, and two dates, the second twenty years old.', (plan.BENCH[0] + 3.0, plan.BENCH[1] + 3.0, None), True),
     ('Rooms', 'The Gorge', 'Divinity speaks. The river\'s gorge, frozen to its bed. The Ferry Bridge crossed it here; the Rime has heaped over it. Its keeper stands at the south end, as still as the ice.', (-166, 30, None), True),
     ('Rooms', 'Chapel Square', 'Divinity speaks. The town\'s square, where its ways part: west to the Schoolhouse, east up to the Glider Field and the Telegraph House, north along the Dam Road to the dam.', (-70, 12, None), True),
     ('Rooms', 'The Schoolhouse', 'Divinity speaks. The valley\'s one school. The Rime has grown round its yard in walls. Its teacher stands at the door, where she was standing when she heard.', (-10, -190, None), True),
@@ -41,19 +41,19 @@ MORROW_SCANS = (
     ('Story', 'A Hardened Place', 'Divinity speaks. The Hold is shut from inside, and what shuts it is a person. You cannot settle a grief. You cannot read it into the past or sing over it. The first door in this world that your power cannot open.', (410, 20, None), True),
     ('Story', 'The Frost Guard', 'Divinity speaks. Machines without will, in the Hold\'s service: the Hedge\'s own makes, painted white for the mountain. They were told to keep the dam. Nobody has told them anything since.', (-40, 20, None), True),
     # Items.
-    ('Items', 'Sit With', 'Divinity speaks. You do not mend it. You do not settle it or argue with it. You kneel beside someone who cannot move, and you stay, until they can bear it, and then a little longer.', (-212, -46, None), True),
+    ('Items', 'Sit With', 'Divinity speaks. You do not mend it. You do not settle it or argue with it. You kneel beside someone who cannot move, and you stay, until they can bear it, and then a little longer.', (plan.BENCH[0] - 3.0, plan.BENCH[1] + 4.0, None), True),
     ('Items', 'Frost Cache', 'Divinity speaks. A depot crate, packed against a hard winter. Walk into it to take what it holds. There are others in the valley.', (-470, -8, None), True),
     ('Items', 'Divinity Current', 'Divinity speaks. A current of Divinity between Earth and the Center. Step into its light and it will carry you across.', (-504, -6, None), True),
     ('Items', 'Pilgrim\'s Satchel', 'Divinity speaks. A courier\'s satchel, canvas and brass, empty. Pilgrim, at the Mill House, left it here. Walk into it to take it.', (258, 334, None), False),
     ('Items', 'The Lull\'s Heart', 'Divinity speaks. A Health Augmentation, left in the Hold where the Lull ran down: the core that held the cold, now holding nothing. Walk into it: one more Health Tank, and you are fully healed.', (420, -46, None), False),
     ('Items', 'The Icecutter\'s Blade', 'Divinity speaks. A Katana Augmentation: the long saw the Hold\'s crew cut lake ice with, before engines, kept in the ice house for luck. Walk into it, and every katana strike is stronger.', (-330, 290, None), False),
     # The Morning.
-    ('Rooms', 'The Morning', 'Divinity speaks. Inside. The morning as Maren holds it: her kitchen, the letter on the table, the light just before the sun. Nothing here is real, and all of it is true.', (plan.KITCHEN[0] - 4.0, plan.KITCHEN[1] + 2.0, None), True),
+    ('Rooms', 'The Morning', 'Divinity speaks. The hour Maren keeps, built of what she lost: her kitchen, a hall with his door in it, a field in the mist, the crest. She is at the far end of it.', (plan.KITCHEN[0] - 4.0, plan.KITCHEN[1] + 2.0, None), True),
 )
 
 # What each kind of lock is (Logbook entries without a marker of their own).
 MORROW_GATES = (
-    ('Items', 'Sealed Vault', 'Divinity speaks. A vault sealed with a lock you cannot open yet. Remember where it stands: what opens it is learned elsewhere.'),
+    ('Items', 'Sealed Vault', 'Divinity speaks. A vault sealed with a lock you can open now. Use what opens it within reach.'),
 )
 
 # Enemies by level: mesh, health, scale, hover height (cm), Logbook entry, EnemyKind (0 plain, 1 turns light blows,
@@ -64,11 +64,11 @@ MORROW_ENEMIES = {
     2: ('SM_GE_Lancet', 9, 1.0, 170, ('Enemies', 'Frost Lancet', 'Level 2. It holds its distance over the frost and fires long volleys. Parry just before a bolt lands, or dodge. Nine health.'), 0),
     3: ('SM_GE_Burl', 16, 1.0, 190, ('Enemies', 'Frost Burl', 'Level 3. A shell of plates round a small engine. Light blows glance off it. Strike heavy, Settle it, or link it to something softer. Sixteen health.'), 1),
     4: ('SM_GE_Palisade', 20, 1.0, 200, ('Enemies', 'Frost Palisade', 'Level 4. A wall of staves that walks the Dam Road. Its face turns every blow: strike its back, or link it to another machine. Twenty health.'), 4),
-    5: ('SM_GE_Thresher', 26, 1.0, 220, ('Enemies', 'Frost Thresher', 'Level 4. The Frost Guard\'s guard, set over the Stilled and the Dam Stair. Parry its volleys and strike while it recovers. Twenty-six health.'), 0),
-    6: ('SM_GE_Harrow', 60, 1.0, 380, ('Enemies', 'Frost Harrow', 'Level 5, end-game. It was built to clear avalanche debris, and it has decided the ice house is debris. You do not have to fight it. Sixty health.'), 0),
+    5: ('SM_GE_Thresher', 26, 1.0, 220, ('Enemies', 'Frost Thresher', 'Level 4. The Frost Guard\'s sentry, set over the Stilled and the Dam Stair. Parry its volleys and strike while it recovers. Twenty-six health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
+    6: ('SM_GE_Harrow', 60, 1.0, 380, ('Enemies', 'Frost Harrow', 'Level 5, end-game. It was built to clear avalanche debris, and it has decided the ice house is debris. You do not have to fight it. Sixty health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
     7: ('SM_OE_Shade', 6, 1.0, 150, ('Enemies', 'Rime-shape', 'Level 2. Grief, given the shape of frost. It has no face. It comes in close and lashes, then draws back. Strike it and it scatters into hoarfrost, to gather again when it is quiet. Six health.'), 3),
     8: ('SM_OE_Mourner', 18, 1.0, 260, ('Enemies', 'Mourner', 'Level 3. A tall veiled shape of Rime, its arms folded over something it will not show. When it lifts its head it is about to strike: step out of its reach. It scatters, and gathers again. Eighteen health.'), 0),
-    9: ('SM_OE_Unrisen', 150, 1.0, 520, ('Enemies', 'The Unrisen', 'Boss. Maren\'s grief, holding the morning down in its arms so the sun cannot come up. It will not be beaten, only tired: fight it until it stops, then sit with it. One hundred and fifty health.'), 0),
+    9: ('SM_OE_Unrisen', 150, 1.0, 520, ('Enemies', 'The Unrisen', 'Boss. Maren\'s grief, holding the morning down in its arms so the sun cannot come up. It will not be beaten, only tired: fight it until it stops, then sit with it. One hundred and fifty health. Once you have learned to Settle, it is guarded, and no blade or shot will mark it. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
 }
 
 # ---------------------------------------------------------------- quests
@@ -113,7 +113,7 @@ PEOPLE = (
       ('Is it enough?', ('It is never enough. It is what there is.',))),
      '', '', {}),
     ('EddaDone', 'Edda Holt', 'Edda', 'bf_lily', 'human', M, 190, ',unrisen,', '',
-     ('I saw the sun come over from the bench. I did not get up. I thought, if I get up I will run, and I am seventy-four.',
+     ('From the bench I saw the sun come over. I did not get up. I thought, if I get up I will run, and I am seventy-four.',
       'She is coming down. I can see her on the stair, holding the rail the way she did when she was small.',
       'You did the hard part. You did not do anything. Most people cannot manage that.',
       'Here. Tam\'s grandfather carried this. It kept his hand steady when nothing else was. It might do the same for you.'),
@@ -122,7 +122,7 @@ PEOPLE = (
      ',aug_agility9,', QUEST_DONE, {'divinity': 60, 'heal': True, 'note': 'Agility Augmentation: the moment in which a block becomes a perfect parry is longer. 60 Divinity, and you are fully healed.'}),
     # Corin Vell, the dam's engineer.
     ('CorinH', 'Corin Vell', 'Corin', 'am_eric', 'human', CORIN_SPOT, 250, '', ',mw_crew,',
-     ('Corin Vell. I keep the dam, or I did. I walked out of the Hold the first night, when the Lull came on. My crew did not.',
+     ('Corin Vell. I keep the dam, or I did. I walked out of the Hold that morning, when the Lull came on. My crew did not.',
       'They are in the old ice house, the three of them, Stilled at the door. I tried to wake them. I shouted. I am an engineer; I thought it was a matter of volume.',
       'If what Edda says about you is true, would you go and sit with them? Up the lane past the orchards, south-east.'),
      (('What is the Lull?', ('The Hold\'s cold engine. It kept the Front\'s stores frozen. Maren turned it on the whole valley. It should not be able to do that. Nothing should be able to do that.',)),),
@@ -231,7 +231,7 @@ STAGE_STEP = 6.5      # seconds of sitting per line
 
 MORROW_TUTORIALS = (
     ('Divinity current: step into the light to travel between Earth and the Center.', (plan.CHAPEL[0] + 8.0, plan.CHAPEL[1] + 6.0), (.35, 2.0, 1)),
-    ('Sit With: H / hold |DPadLeft|     Kneel beside someone who cannot move, and stay. Moving, attacking or being struck ends it.',
+    ('Sit With: H / |LB|     Kneel beside someone who cannot move, and stay. Moving, attacking or being struck ends it.',
      (plan.MILLER[0] + 6.0, plan.MILLER[1] + 6.0), (.6, 3.0, 1)),
     ('The Stilled wake when you have sat with them long enough. What their Rime held lets go.', (plan.KEEPER[0] - 8.0, plan.KEEPER[1]), (.6, 3.0, 1)),
     ('Nothing in the Morning can be broken. What blocks the way is a memory: sit with it.', (plan.KITCHEN[0] - 3.0, plan.KITCHEN[1]), (.5, 2.5, 1)),
@@ -242,7 +242,7 @@ MORNING_LINE = ('Arrival in the Morning', 'Divinity speaks. Inside. The morning 
 
 BENCH_DONE = ('Edda sits down on the bench and pats the boards beside her, and Physis sits. Neither of them says anything for a long time. Across the frozen pond the miller stands at his wheel, rimed white.~'
               '"That is all it is," Edda says at last. "You stay. You do not fix it. You do not tell them it will be all right. You stay until they can bear it, and then a little longer."~'
-              'Sit With learned: H / hold |DPadLeft|.  Kneel beside someone who cannot move, and stay. Moving, attacking or being struck ends it.~'
+              'Sit With learned: H / |LB|.  Kneel beside someone who cannot move, and stay. Moving, attacking or being struck ends it.~'
               'The miller has stood at his wheel since the morning. Go and sit with him.')
 
 MESSAGES = {

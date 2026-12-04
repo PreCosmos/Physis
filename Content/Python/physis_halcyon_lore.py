@@ -20,8 +20,8 @@ import physis_halcyon_plan as plan
 HALCYON_SCANS = (
     # Places.
     ('Rooms', 'The Cliff Garden', 'Divinity speaks. Port Halcyon, on Earth. The town\'s garden on the cliff, where people came to watch the boats come in. The current that carried you here returns to the Center from this pool. This is a Still Point.', (-494, 30, None), True),
-    ('Rooms', 'The High Street', 'Divinity speaks. The upper town, above the reach of the water. Some of these houses fell forty years ago and some eleven. You can tell which by what grows in them.', (-430, 50, None), True),
-    ('Rooms', 'The Signal House', 'Divinity speaks. The harbour pilots\' house, where the signals were raised for the boats. The Wise have made it their camp. Kairos is here, and he has been waiting for you without knowing it.', (-296, 8, None), True),
+    ('Rooms', 'The High Street', 'Divinity speaks. The upper town, above the reach of the tide. Some of these houses fell in the strike and some in the eleven years since. You can tell which by what grows in them.', (-430, 50, None), True),
+    ('Rooms', 'The Signal House', 'Divinity speaks. The harbour pilots\' house, where the signals were raised for the boats. The Wise have made it their camp. Kairos is here, and he has been hoping you would come.', (-296, 8, None), True),
     ('Rooms', 'The Clocktower', 'Divinity speaks. Its clock stopped at fourteen minutes past seven, the moment the sea came in. Nobody has wound it since. Nobody here could bear to.', (-222, 40, None), True),
     ('Rooms', 'The Breach', 'Divinity speaks. Where the sea wall broke and the water came through the town in one wave. It cut the town in two and the Harbour Bridge went with it. Nothing you can do now will cross it.', (-160, 40, None), True),
     ('Rooms', 'The Market Steps', 'Divinity speaks. The fish market, where the town\'s ways part: west to the Drowned Quarter, east to the Cannery Yards and the Point, north along the Mole to the Bastion.', (-70, 20, None), True),
@@ -51,7 +51,7 @@ HALCYON_SCANS = (
 
 # What each kind of lock is (Logbook entries without a marker of their own).
 HALCYON_GATES = (
-    ('Items', 'Sealed Vault', 'Divinity speaks. A vault sealed with a lock you cannot open yet. Remember where it stands: what opens it is learned elsewhere.'),
+    ('Items', 'Sealed Vault', 'Divinity speaks. A vault sealed with a lock that answers one ability. Remember where it stands: what opens it is learned elsewhere.'),
 )
 
 # Enemies by level: mesh (the Grove's Hedge: the same machines, in coastal service), health, scale, hover height (cm),
@@ -61,15 +61,15 @@ HALCYON_ENEMIES = {
     2: ('SM_GE_Lancet', 9, 1.0, 170, ('Enemies', 'Tide Lancet', 'Level 2. It holds its distance over the water and fires long volleys. Parry just before a bolt lands, or dodge. Nine health.'), 0),
     3: ('SM_GE_Burl', 16, 1.0, 190, ('Enemies', 'Tide Burl', 'Level 3. A shell of plates round a small engine. Light blows glance off it. Strike heavy, Settle it, or link it to something softer. Sixteen health.'), 1),
     4: ('SM_GE_Palisade', 20, 1.0, 200, ('Enemies', 'Tide Palisade', 'Level 4. A wall of staves that walks the quays. Its face turns every blow: strike its back, or link it to another machine. Twenty health.'), 4),
-    5: ('SM_GE_Thresher', 26, 1.0, 220, ('Enemies', 'Tide Thresher', 'Level 4. The Tide Guard\'s guard, set over the places the Litany is remembered and over the Mole. Parry its volleys and strike while it recovers. Twenty-six health.'), 0),
-    6: ('SM_GE_Harrow', 60, 1.0, 380, ('Enemies', 'Tide Harrow', 'Level 5, end-game. It clears rubble, and it has decided the library is rubble. You do not have to fight it. Sixty health.'), 0),
-    7: ('SM_HE_Keel', 130, 1.0, 600, ('Enemies', 'The Keel', 'Boss. The Bastion\'s command frame, grown into the Undertow. Its shield answers to the four pumps round its chamber: stop them with the sidearm, then fight it. Its face turns every blow; get behind it, or link it to its own Wasps. One hundred and thirty health.'), 4),
+    5: ('SM_GE_Thresher', 26, 1.0, 220, ('Enemies', 'Tide Thresher', 'Level 4. The Tide Guard\'s sentry, set over the places the Litany is remembered and over the Mole. Parry its volleys and strike while it recovers. Twenty-six health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
+    6: ('SM_GE_Harrow', 60, 1.0, 380, ('Enemies', 'Tide Harrow', 'Level 5, end-game. It clears rubble, and it has decided the library is rubble. You do not have to fight it. Sixty health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
+    7: ('SM_HE_Keel', 130, 1.0, 600, ('Enemies', 'The Keel', 'Boss. The Bastion\'s command frame, grown into the Undertow. Its shield answers to the four pumps round its chamber: stop them with the sidearm, then fight it. Its face turns every blow; get behind it, or link it to its own Wasps. One hundred and thirty health. Once you have learned to Settle, it is guarded, and no blade or shot will mark it. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 4),
 }
 
 # ---------------------------------------------------------------- people
 
 QUEST_ARRIVE = 'Follow the High Street north to the Signal House'
-QUEST_CLOCK = 'Go to the Clocktower, north of the Signal House, with Kairos'
+QUEST_CLOCK = 'Go to the Clocktower, north of the Signal House, and listen'
 QUEST_BREACH = 'Read the past at the Breach and cross the Harbour Bridge'
 QUEST_ECHOES = 'Find the three who swore the Litany: in the Drowned Quarter, the Cannery Yards and on Lighthouse Point'
 QUEST_GATE = 'All three lines of the Litany are found. Go out along the Mole to the Sea Gate'
@@ -96,10 +96,10 @@ PEOPLE = (
      (('What happened here?', ('In the war\'s first year a First One lance broke the sea wall. Two thousand and six people. The Just built their Bastion where the old light stood and swore never to be taken by surprise again.',
                               'That oath is still running the harbour. Oaths are like that. They outlive the people who needed them.')),
       ('Why does the record matter?', ('Because one day both peoples will sit at one table, and someone will say what happened here. I would like that someone to be right.',)),
-      ('You came all this way.', ('Historians go where the past is loudest. This town has not stopped shouting for ten years.',))),
+      ('You came all this way.', ('Historians go where the past is loudest. This town has not stopped shouting for eleven years.',))),
      ',kairos_h,', QUEST_CLOCK, {}),
     ('KairosRead', 'Kairos', 'Kairos', 'bm_george', 'human', (S[0] + 8.0, S[1] - 4.0), 200, ',trace,', ',keel,',
-     ('Petra says she saw the bridge from the window. For ten seconds there was a bridge. She is pretending to be calm about it and failing.',
+     ('Petra says she saw the street from the window. For ten seconds it was full of people. She is pretending to be calm about it and failing.',
       'The Sea Gate opens to the Litany, the Just\'s oath, three lines of it. We found where it was first spoken: three people of this town swore it at the Bastion\'s founding, and the town remembers each of them where they were that morning.',
       'The harbourmaster, in her office in the Drowned Quarter. The cannery foreman, in his crane. The lighthouse keeper, at the lamp. Read them, and you will have the lines.'),
      (('How does reading work?', ('You do not look harder. You look longer. Everything that has happened in a place is still in its Divinity. You let the present be quiet, and the past stands up.',
@@ -108,9 +108,9 @@ PEOPLE = (
      '', QUEST_BREACH, {}),
     ('KairosDone', 'Kairos', 'Kairos', 'bm_george', 'human', (S[0] + 8.0, S[1] - 4.0), 200, ',keel,', '',
      ('The sea lay down. I watched it from the window with a pencil in my hand and wrote nothing at all.',
-      'We have the whole morning now, from the first light to fourteen minutes past seven, and the ten years after. Who fired, who warned, who ran toward the water. It is not a simple record. Good records never are.',
+      'We have the whole morning now, from the first light to fourteen minutes past seven, and the eleven years after. Who fired, who warned, who ran toward the water. It is not a simple record. Good records never are.',
       'When the Just and the First Ones finally sit down together, this will be on the table. Not as an accusation. As a fact that both of them will have to carry.',
-      'Take this. The Wise teach it to every reader: how to hold still at the exact moment. You will find more room in the instant a blow lands.'),
+      'Take this. The Wise teach it to every reader: how to hold still at the exact moment. The instant before a blow lands is longer than it looks.'),
      (('What will the Just say?', ('That the First Ones did this, which is true. The First Ones will say the Just did worse at Verdance, which is also true. The work is in what comes after both true things.',)),
       ('What will you do now?', ('Write it down. Then go home and argue with Petra about the commas.',))),
      ',aug_agility7,', QUEST_DONE, {'divinity': 60, 'heal': True, 'note': 'Agility Augmentation: the moment in which a block becomes a perfect parry is longer. 60 Divinity, and you are fully healed.'}),
@@ -134,25 +134,25 @@ PEOPLE = (
      ',ledger,', '', {}),
     ('LedgerThanks', 'Ledger', 'SM_CP_Robot', 'am_onyx', 'robot', (S[0] + 16.0, S[1] + 18.0), 230, ',logbook,', '',
      ('That is the one. The corners are bent exactly as I bent them.',
-      'Take this: a plate from a survey drone. It turned salt spray for six years. It will make what strikes you matter less.'),
+      'Take this: a plate from a survey drone. It turned salt spray for six years. It will turn some of what strikes you.'),
      (), ',aug_defense7,', '', {'note': 'Defense Augmentation: every hit you take costs you less.'}),
     # Commodore Hollis Marr: a voice on the speaker post before the Sea Gate, then in person.
     ('MarrSpeaker', 'Commodore Marr', 'SM_HN_Speaker', 'bf_alice', 'radio', SPEAKER, 180, '', ',keel,',
      ('Whoever you are, stop at the gate. This is Commodore Hollis Marr, Bastion Halcyon. The harbour is closed.',
-      'I know what you are. The fleets went quiet at Meridian and my machines did not, and I have had ten months in here to think about why. I decided I did not care.',
-      'I was nine when the wave came. I was on the hill with my father, watching the boats. He went down to help. You may read that in the stones if you like. I would rather you did not.',
+      'I know what you are. The fleets went quiet at Meridian and my machines did not, and I have had three weeks in here to think about why. I decided I did not care.',
+      'I was on the hill when the wave came, with my father, watching the boats. He went down to help. You may read that in the stones if you like. I would rather you did not.',
       'The Undertow holds the sea back from this rock and from this town. If it stops, nothing does. Go home.'),
      (('The war has paused.', ('A pause is when they reload. I have read history too, whatever Kairos thinks.',)),
       ('The sea is not your enemy.', ('No. It was the weapon. I am not waiting to find out who picks it up next.',))),
      '', '', {}),
     ('Marr', 'Commodore Marr', 'Marr', 'bf_alice', 'human', MARR_SPOT, 250, ',keel,', '',
-     ('It is quiet. I had forgotten the Undertow made a sound until it stopped.',
+     ('It is quiet. Ten years over those pumps, and I never heard them until now.',
       'I watched the water come down. I expected a wave. It just lay down, like something that had been standing too long.',
       'I am not going to thank you. I do not know yet whether you have done a good thing. I know I could not have done it, and that the Keel would have kept on long after I was dead, holding back a sea that was never coming.',
-      'Take what the Keel left. And when the tables are laid and the First Ones sit down across from us, tell them Hollis Marr was nine, and on the hill, and that she is still on the hill.'),
+      'Take what the Keel left. And when the tables are laid and the First Ones sit down across from us, tell them Hollis Marr was on the hill, and that she is still on the hill.'),
      (('What will you do?', ('Go down to the town. I have not walked the High Street in ten years. I used to know every door.',)),
       ('Your father.', ('Do not. Not yet. Kairos can have the record. I want the morning for myself a little longer.',))),
-     ',marr,', QUEST_KAIROS, {'note': 'Commodore Marr opens the Bastion\'s stores to you.'}),
+     ',marr,', QUEST_KAIROS, {'note': 'Commodore Marr lets you take what the Keel left.'}),
 )
 
 # The echoes: (key, mesh, (x, y), z offset cm above the ground or None, yaw, the line, token). Read where they stood.
@@ -164,21 +164,21 @@ ECHOES = (
      'The foreman leans out of his crane cab, counting the boats still at sea on his fingers.~"Remember the drowned," he says, very quietly. "Every name. Somebody has to."~The Litany\'s second line: Remember the drowned.',
      ',ha_line2,'),
     ('Keeper', 'SM_HP_Echo2', plan.LIGHTHOUSE, 2200.0, 190,
-     'The keeper stands at the lamp as the light in the sky grows, too late to warn anyone of anything.~"Let no wave come again," she says. "Not here. Not anywhere."~The Litany\'s third line: Let no wave come again.',
+     'The keeper stands at the lamp above the drowned streets, too late to warn anyone of anything.~"Let no wave come again," she says. "Not here. Not anywhere."~The Litany\'s third line: Let no wave come again.',
      ',ha_line3,'),
 )
 
 HALCYON_TUTORIALS = (
     ('Divinity current: step into the light to travel between Earth and the Center.', (plan.GARDEN[0] + 8.0, plan.GARDEN[1] + 6.0), (.35, 2.0, 1)),
-    ('Trace Reading: T / hold |DPadDown|     Read the past: what stood here shows in silver and bears your weight while you read.',
+    ('Trace Reading: T / |LB|     Read the past: what stood here shows in silver and bears your weight while you read.',
      (plan.BRIDGE_SOUTH[0] - 16.0, plan.BRIDGE_SOUTH[1]), (.6, 3.0, 1)),
     ('A reading lasts ten seconds. Read again before it ends to keep the past standing.', (plan.QUARTER_STILL[0], plan.QUARTER_STILL[1]), (.6, 3.0, 1)),
 )
 
-ARRIVAL_LINE = ('Arrival at Halcyon', 'Divinity speaks. Earth again: Port Halcyon. The first place on your world the war ever reached. The town is quiet, and under the quiet it is still the morning of the strike. Kairos is here. Find him.')
+ARRIVAL_LINE = ('Arrival at Halcyon', 'Divinity speaks. Earth again: Port Halcyon. The first place on this world the war ever reached. The town is quiet, and under the quiet it is still the morning of the strike. Kairos is here. Find him.')
 
 CLOCK_DONE = ('Kairos lays his hand on the Clocktower\'s door, and Physis lets the present go quiet. The street fills, for a moment, with people who are not there: the morning before the wave.~'
-              'Trace Reading learned: T / hold |DPadDown|.  Read the past: what stood here once shows in silver, and bears your weight while you read.~'
+              'Trace Reading learned: T / |LB|.  Read the past: what stood here once shows in silver, and bears your weight while you read.~'
               'A reading lasts ten seconds. Read again to keep it.~'
               'The Breach is north of here. The Harbour Bridge stood across it.')
 

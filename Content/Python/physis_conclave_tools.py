@@ -802,7 +802,9 @@ HALO_INTENSITY = 30.0
 # Divinity Rays (the Center's M_DivinityRay): gold over puzzles, light blue over Light Caches, red over vaults
 # (violet is not in the palette). Intensities are for this level's daylight exposure, about 20 times the Center's
 # night (its instances use 0.5 to 0.65). The vaults' ray is pure red and dimmer: LIGHT_RED at 12 bloomed coral.
-RAY_LOOKS = {'MI_CNRay_Puzzle': (PAL.LIGHT_GOLD, 12.0), 'MI_CNRay_Cache': (PAL.LIGHT_BLUE, 10.0), 'MI_CNRay_Vault': (GLOW_RED, 5.0)}
+RAY_LOOKS = {'MI_CNRay_Puzzle': (PAL.LIGHT_GOLD, 12.0), 'MI_CNRay_Cache': (PAL.LIGHT_BLUE, 10.0), 'MI_CNRay_Vault': (GLOW_RED, 5.0),
+             # The main story's next step, pure green (author, 2026-12-03; physis_story_rays.py).
+             'MI_CNRay_Story': (PAL.col(.03, 1.0, .03), 12.0)}
 
 # The people's skins on any Mannequin slot (Quinn or Manny, body or torso): the slots use different texture sets,
 # so the contract's single instance per skin gets neutral textures (white base, flat normal, linear white MRA)
@@ -2300,8 +2302,8 @@ def light_step_input():
     action = unreal.load_asset(path) if library.does_asset_exist(path) else \
         tools.create_asset('IA_LightStep', game.ACTIONS, unreal.InputAction, unreal.InputAction_Factory())
     game.save(action)
-    taken = sorted('%s=%s' % (a, k) for a, k in existing if k in ('X', 'Gamepad_LeftShoulder') and a != 'IA_LightStep')
-    for key in ('X', 'Gamepad_LeftShoulder'):
+    taken = sorted('%s=%s' % (a, k) for a, k in existing if k in ('X',) and a != 'IA_LightStep')
+    for key in ('X',):   # on a pad she uses LB with it selected (Tools/blueprint_logic/pad_abilities.py)
         if ('IA_LightStep', key) not in existing:
             bound = unreal.Key()
             bound.set_editor_property('key_name', key)

@@ -27,6 +27,7 @@ import random
 import unreal
 
 import physis_gameplay_tools as game
+import physis_story_rays
 from physis_aaa_tools import set_props, wrap_text
 from physis_center_lore import CENTER_SCANS, CENTER_TUTORIALS, ENEMY_ENTRIES, FAUNA_SCANS, GRASS_SCAN, KIND_ENTRIES, PUZZLE_SCANS, center_entries
 from physis_lore import voice_name, image_name
@@ -50,7 +51,7 @@ SANCTUM_FLOOR = TEMPLE_FLOOR + 630
 # The Heartbloom pedestal's Done text is agreed word for word with the Conclave session, whose conclave:portal op sets
 # the same four lines on the placed pedestal. Keep the two identical. place() sets it as is, because wrap_text counts
 # across '~' and would break the four lines into eight.
-HEARTBLOOM_DONE = ("The Heartbloom opens in Physis's hands, and she understands how a wound is closed.~Mend learned: Z / |DL|.  "
+HEARTBLOOM_DONE = ("The Heartbloom opens in Physis's hands, and she understands how a wound is closed.~Mend learned: Z / |LB|.  "
                    "Heals 6 health for 25 Divinity.~A Divinity current has opened in the sanctum.~Step into it to follow it to "
                    "the Conclave, or explore the Center first.")
 WAKE = (-68400, 0)
@@ -147,7 +148,7 @@ class Place:
         actor.set_actor_label('Scene ' + label)
         actor.set_folder_path('Center/' + folder)
         part = actor.static_mesh_component
-        part.set_static_mesh(unreal.load_asset(MESHES + '/' + mesh))
+        part.set_static_mesh(unreal.load_asset(mesh if mesh.startswith('/') else MESHES + '/' + mesh))
         part.set_collision_profile_name('BlockAll' if collide else 'NoCollision')
         scale = scale if isinstance(scale, (tuple, list)) else (scale,) * 3
         actor.set_actor_scale3d(unreal.Vector(*scale))
@@ -491,6 +492,135 @@ def ready():
         raise RuntimeError('center:scenario refused before any change: no %s. Run center:enemy_looks first.' % ', '.join(missing))
 
 
+# Still Point rings (author, 2026-12-04: asked whether the Center had any Still Point but the glade's, since its eight
+# could not be seen). The Conclave and every level from the Grove on stand the Conclave's SM_CN_StillPoint at each Still
+# Point, 5 cm under its floor, with a light-blue glow 3 m over it (Place.check in physis_conclave_scenario.py and
+# physis_grove_scenario.py): nine white standing stones, 0.7 to 1.1 m tall, on a circle of radius 3 m round a paved floor
+# 6.8 m across, with about 1.5 m between stones.
+# Most Center Still Points stand on slopes (Marsh 5.5, Thornveil 9.5 and Highlands 11.6 degrees; the Choir's, on the
+# canyon road down into the Hollow, about 20), where a level ring floats over the downhill side and sinks into the
+# hill. There the ring is a sheared copy, SM_CN_StillPointSlopeNN, whose floor follows a slope of NN degrees while its
+# stones stay upright (Tools/conclave_meshes/districts.py STILL_SLOPES): the nearest one, turned uphill and tilted by
+# the few degrees left over.
+STILL_RING = '/Game/Conclave/Meshes/SM_CN_StillPoint'
+STILL_SLOPED = '/Game/Conclave/Meshes/SM_CN_StillPointSlope%02d'
+STILL_SLOPES = (5, 10, 15, 20)
+STILL_GLOW = (.6, .8, 1.0)  # physis_grove_scenario BLUE
+# Where the floor under a ring is sampled: its centre, then every 15 degrees at 0.75, 1.5, 2.25 m, the stones (3 m) and
+# the paving's edge (3.4 m), so a ridge between samples stays under 2 cm. Symmetric about the centre, so the plane's two
+# slopes separate.
+RING_SAMPLES = [(0.0, 0.0)] + [(r * math.cos(math.radians(b)), r * math.sin(math.radians(b)))
+                               for r in (75, 150, 225, 300, 340) for b in range(0, 360, 15)]
+
+
+def ring_ground(p, x, y):
+    """The plane that best fits the floor under a ring centred at (x, y): (slope degrees, uphill bearing degrees, its
+    height at (x, y), the floor's lowest and highest point under and over it in cm)."""
+    pts = [(dx, dy, p.floor(x + dx, y + dy)) for dx, dy in RING_SAMPLES]
+    a = sum(dx * z for dx, _, z in pts) / sum(dx * dx for dx, _, _ in pts)
+    b = sum(dy * z for _, dy, z in pts) / sum(dy * dy for _, dy, _ in pts)
+    c = sum(z for _, _, z in pts) / len(pts)
+    res = [z - (a * dx + b * dy + c) for dx, dy, z in pts]
+    return math.degrees(math.atan(math.hypot(a, b))), math.degrees(math.atan2(b, a)), c, min(res), max(res)
+
+
+RING_CLEARANCE = [(0.0, 0.0)] + [(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n))
+                                 for r, n in ((120, 6), (240, 12), (330, 16)) for k in range(n)]
+
+
+def ring_clear(p, x, y):
+    """The actors other than the ground in the way of a ring at (x, y): spheres of 60 cm over its whole floor, at
+    0.8 and 2 m up, so it is clear to 2.6 m (the Choir's most even ground first lay under the Choir Arch's foot, a
+    block that hangs a metre over the slope)."""
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    types = [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2]
+    found = set()
+    for dx, dy in RING_CLEARANCE:
+        floor = p.floor(x + dx, y + dy)
+        for up in (80, 200):
+            hits = unreal.SystemLibrary.sphere_overlap_actors(world, unreal.Vector(x + dx, y + dy, floor + up), 60.0, types, None, [])
+            hits = hits[1] if isinstance(hits, tuple) else hits
+            found |= {a.get_actor_label() for a in hits or [] if not a.get_actor_label().startswith(('Terrain', 'Scene Still Point', 'Cine '))}
+    return sorted(found)
+
+
+def ring_site(p, x, y, radius):
+    """Where a Still Point's ring stands: on its checkpoint, unless the floor there is too uneven for one plane (over
+    30 cm between its lowest and highest bumps). Then at the best spot within the checkpoint's Radius less the ring's
+    3.4 m and a metre (so she heals anywhere in it) with nothing in the way, scored by that spread, 5 cm a metre of
+    offset and 4 cm a degree its stones would lean (the slope's distance from the nearest sloped copy).
+    The checkpoint stays where it is: its place names it in the flags and in the Still Point travel table
+    (Tools/blueprint_logic/ardent_travel.py). Only the Choir's moves (2026-12-04): its road falls 20 degrees with 81 cm
+    of bumps, the Choir Arch's foot hangs over the even ground north of it, and the ring stands 3.9 m north-west,
+    the checkpoint half a metre past its paving."""
+    fit = ring_ground(p, x, y)
+    if fit[4] - fit[3] <= 30:
+        return x, y, fit
+    reach = int(max(0.0, min(500.0, radius - 440.0)))
+    sites = []
+    for ox in range(-reach, reach + 1, 50):
+        for oy in range(-reach, reach + 1, 50):
+            off = math.hypot(ox, oy)
+            if off <= reach:
+                f = ring_ground(p, x + ox, y + oy)
+                lean = min(abs(f[0] - d) for d in (0,) + STILL_SLOPES)
+                sites.append((f[4] - f[3] + 5 * off / 100 + 4 * lean, x + ox, y + oy, f))
+    for _, sx, sy, f in sorted(sites, key=lambda s: s[0]):
+        if not ring_clear(p, sx, sy):
+            return sx, sy, f
+    return x, y, fit
+
+
+def clear_ring_floor(x, y, z):
+    """Takes the level's scattered grass and plants (the 'Scatter ...' actors' instances) off a ring's floor: 3.6 m
+    round its centre, within 3 m of its height. Returns how many went."""
+    removed = 0
+    for actor in sub().get_all_level_actors():
+        if not actor.get_actor_label().startswith('Scatter '):
+            continue
+        for comp in actor.get_components_by_class(unreal.InstancedStaticMeshComponent):
+            doomed = []
+            for i in comp.get_instances_overlapping_sphere(unreal.Vector(x, y, z), 450.0, True):
+                at = comp.get_instance_transform(i, True).translation
+                if math.hypot(at.x - x, at.y - y) <= 360 and abs(at.z - z) < 300:
+                    doomed.append(i)
+            for i in sorted(doomed, reverse=True):  # highest first, so a swap-remove never moves one still to go
+                comp.remove_instance(i)
+            removed += len(doomed)
+    return removed
+
+
+def still_rings(p):
+    """Rings every Still Point in the open level (each BP_Checkpoint labelled 'Scene Still Point ...'), replacing
+    earlier rings, so it runs on the saved level as well as in place(). The ring's floor lies on the plane that fits
+    the ground, just over its bumps. Returns {name: placement}."""
+    for actor in sub().get_all_level_actors():
+        if actor.get_actor_label().startswith(('Scene Still Point Ring ', 'Scene Still Point Glow ')):
+            sub().destroy_actor(actor)
+    rings = {}
+    for actor in sub().get_all_level_actors():
+        label = actor.get_actor_label()
+        if actor.get_class().get_name() != 'BP_Checkpoint_C' or not label.startswith('Scene Still Point '):
+            continue
+        name = label[len('Scene Still Point '):]
+        at = actor.get_actor_location()
+        x, y, (slope, uphill, height, low, high) = ring_site(p, at.x, at.y, actor.get_editor_property('Radius'))
+        cut = min((0,) + STILL_SLOPES, key=lambda d: abs(d - slope))
+        # The paving is 8 cm thick. A sloped ring's clears the highest bump by 4 cm, and its 80 cm kerb reaches the
+        # lowest (up to 81 cm of bumps; the Choir's 49 show as a terrace). The level ring has no kerb: its top clears
+        # the highest bump by 1 cm and its slab reaches the lowest (5 cm down where the ground allows, as in the other
+        # levels).
+        lift = high - 4 if cut else min(max(-5.0, high - 7), low)
+        p.mesh('Still Point Ring ' + name, STILL_SLOPED % cut if cut else STILL_RING, (x, y, height + lift), (0, slope - cut, uphill))
+        glow = p.light('Still Point Glow ' + name, (x, y, height + 300), STILL_GLOW, 2400, 900)
+        glow.get_component_by_class(unreal.PointLightComponent).set_mobility(unreal.ComponentMobility.MOVABLE)
+        rings[name] = {'at': [round(x), round(y), round(height + lift)], 'off': round(math.hypot(x - at.x, y - at.y)),
+                       'slope': round(slope, 1), 'mesh': cut, 'tilt': round(slope - cut, 1), 'uphill': round(uphill),
+                       'lift': round(lift), 'bumps': [round(low), round(high)], 'grass_cleared': clear_ring_floor(x, y, height),
+                       'in_the_way': ring_clear(p, x, y)}
+    return rings
+
+
 def place(ground):
     ready()
     clear()
@@ -613,7 +743,7 @@ def place(ground):
     p.grass('Marsh Capsule', mx + 500, my + 300)
 
     # ---- The Concourse: an optional fight and an optional prism puzzle.
-    p.check('Concourse', -9000, -4000, 'The Concourse. Clear the crystal hunters, or follow the roads: east to Choir Hollow, north-east to Thornveil, south-east to the Glass Highlands.')
+    p.check('Concourse', -9000, -4000, 'The Concourse. Clear the crystal hunters, or follow the roads: east to Choir Hollow, north-east to Thornveil, north-west to the Glass Highlands.')
     for k in range(12):
         a = k / 12 * 2 * math.pi + .2
         r = 3800 + 1100 * (k % 3)
@@ -651,7 +781,7 @@ def place(ground):
     p.mesh('Settle Shrine Ring', 'SM_CA_Shrine', (-15000, 56000, 0), (0, 0, 0), 1.0, 'Choir')
     p.switch('Settle Shrine', (-15000, 56000, 50), 0, 'SM_CT_Crystal1', Need=',choir,', Give=',settle,',
              Denied='The shrine does not answer while its guardians still stir. Quiet the Hollow first.',
-             Done='Physis remembers Meridian, and this time she means it.~Settle learned: V / |DR|.  It calms creatures, dissolves thorn barriers and closes Divinity wounds.~Her perception sharpens: the Center comes fully into focus.')
+             Done='Physis remembers Meridian, and this time she means it.~Settle learned: V / |LB| (on a pad, |DL| |DR| choose the ability).  It calms creatures, dissolves thorn barriers and closes Divinity wounds.~Her perception sharpens: the Center comes fully into focus.')
     p.light('Shrine Light', (-15000, 56000, 900), (.5, .9, 1), 20000, 3500)
     p.cage('Echo Cache Choir', -19000, 61000, ',cache5,', 'Echo Cache absorbed. Divinity +60.')
     p.grass('Choir Capsule', -12000, 42000)
@@ -701,7 +831,7 @@ def place(ground):
     # why it stays (Locked, once per approach).
     p.require('Stillstone Pair', (cx, cy, base + 200), (',stone1,', ',stone2,'), ',stones12,',
               'Stillstone recovered: two of three. The last waits atop the floating stair at the Glass Highlands spire, and now it will come to you.')
-    last = p.relic('Stillstone Three', (top[0], top[1], top[2] + 180), ',stone3,', 'Stillstone recovered: the last of three. The Temple of the First Light, far to the north, is waiting.',
+    last = p.relic('Stillstone Three', (top[0], top[1], top[2] + 180), ',stone3,', 'Stillstone recovered: the last of three. The Temple of the First Light, to the north-east, is waiting.',
                    ',stones12,')
     last.set_editor_property('Tease', True)
     last.set_editor_property('Locked', wrap_text('This Stillstone will not leave its crown until you carry the other two, from '
@@ -785,6 +915,7 @@ def place(ground):
     pedestal.set_editor_property('Done', HEARTBLOOM_DONE)
     for k in range(2):
         p.grass('Temple Capsule %d' % k, tx - 1800, ty - 600 + 1200 * k)
+    still_rings(p)  # every Still Point is placed by now
 
     puzzles(p)
     # The fifteen ability vaults (physis_center_vaults.py), clear of the hubs, Still Points, fights and puzzles.
@@ -795,6 +926,7 @@ def place(ground):
     for title, x, y in physis_center_vaults.build(p, road_lines_cache(), taken):
         PUZZLE_SITES.append((title, x, y))
     divinity_rays(p)
+    physis_story_rays.place('L_CenterOfTheUniverse')  # the main story's green rays, after every step they stand over
     wilderness(p)
     grass_fields(p)
 
@@ -1082,14 +1214,13 @@ RAY_DONE = {'Bell Ruins': ',cache8,', 'Sunken Causeway': ',cache9,', 'Four Monol
             'The Rewoven Arena': ',aug_katana3,', 'The Prism Gallery': ',aug_pistol1,', 'The Far Lights': ',aug_pistol2,',
             'The Furnace Walk': ',aug_defense1,', 'The Sentinel Hold': ',aug_defense2,', 'The Burning Stair': ',aug_defense3,',
             'The Lattice Run': ',aug_agility1,', 'The Pulse Garden': ',aug_agility2,', 'The Drift Spire': ',aug_agility3,'}
-# The puzzles and Echo Caches of the first build, placed in place() above: (name, x, y, kind, token). The main path's
-# own puzzles too (the lantern stele, the Thornveil heart, the floating stair, the temple door), out once solved.
+# The puzzles and Echo Caches of the first build, placed in place() above: (name, x, y, kind, token). The lantern
+# stele's too, out once solved. The main path's own steps (the Settle Shrine, the three Stillstones, the temple) have
+# green story rays since 2026-12-03 (physis_story_rays.py), so their gold rays are gone from this list.
 # The marsh has two since 2026-11-08 (lantern review): the stele's, out once the lanterns are lit (,marsh,), and one
 # over Stillstone One's isle (placed where place() chose it, ISLE), out once the stone is taken. The stele's alone,
 # lit until the stone 300 m away was taken, marked the clue as if it were the reward.
-RAY_EXTRA = (('Lantern Marsh', -28500, -36500, 0, ',marsh,'), ('Stillstone Isle', 0, 0, 0, ',stone1,'), ('Heart of Thornveil', 40000, 44000, 0, ',stone2,'),
-             ('Glass Highlands Spire', 42000, -50000, 0, ',stone3,'), ('Temple of the First Light', 76000, 0, 0, ',temple,'),
-             ('Prism Puzzle', 0, 6000, 0, ',cache4,'), ('Echo Cache Glade', -60000, 9000, 2, ',cache1,'),
+RAY_EXTRA = (('Lantern Marsh', -28500, -36500, 0, ',marsh,'), ('Prism Puzzle', 0, 6000, 0, ',cache4,'), ('Echo Cache Glade', -60000, 9000, 2, ',cache1,'),
              ('Echo Cache Marsh', -36500, -43000, 2, ',cache2,'), ('Echo Cache Choir', -19000, 61000, 2, ',cache5,'),
              ('Echo Cache Thornveil', 30000, 46000, 2, ',cache6,'))
 
@@ -1104,8 +1235,6 @@ def divinity_rays(p):
     for name, x, y, kind, token in sites:
         if name == 'Lantern Marsh':  # over the stele itself: place() dries it 31 m off this point (in the water)
             x, y = p.dry(x, y, 60)
-        elif name == 'Stillstone Isle':
-            x, y = ISLE
         material, height, width = looks[kind]
         if material is None:
             raise RuntimeError('Run center:rays first: no Divinity Ray material instances')

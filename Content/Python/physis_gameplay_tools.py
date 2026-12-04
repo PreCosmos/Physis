@@ -86,9 +86,14 @@ def input_actions():
                 'IA_ScanVisor': ('Q', 'Gamepad_FaceButton_Top'),
                 'IA_Scan': ('LeftShift', 'Gamepad_LeftTrigger'),
                 'IA_Interact': ('E', 'Gamepad_FaceButton_Left'),
-                # Level 2 abilities (Tools/blueprint_logic/center_logic.py): Settle and the Mend heal.
-                'IA_Settle': ('V', 'Gamepad_DPad_Right'),
-                'IA_Mend': ('Z', 'Gamepad_DPad_Left'),
+                # Level 2 abilities (Tools/blueprint_logic/center_logic.py): Settle and the Mend heal, on the keyboard;
+                # a pad uses every ability through LB with it selected, D-pad left and right choosing (author,
+                # 2026-11-20; Tools/blueprint_logic/pad_abilities.py).
+                'IA_Settle': ('V',),
+                'IA_Mend': ('Z',),
+                'IA_AbilityUse': ('Gamepad_LeftShoulder',),
+                'IA_AbilityPrev': ('Gamepad_DPad_Left',),
+                'IA_AbilityNext': ('Gamepad_DPad_Right',),
                 # The level map (Tools/blueprint_logic/center_overrides.py part map): the pause menu's Map tab.
                 'IA_Map': ('M', 'Gamepad_Special_Left')}
     imc = unreal.load_asset('/Game/Input/IMC_Default')

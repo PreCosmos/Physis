@@ -2,6 +2,7 @@
 """Small local client for Unreal's built-in MCP server. No external packages."""
 import argparse
 import json
+import os
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, ProxyHandler
@@ -9,7 +10,7 @@ from urllib.request import Request, build_opener, ProxyHandler
 
 class UnrealMCP:
     def __init__(self, timeout=30):
-        self.url = 'http://127.0.0.1:8000/mcp'
+        self.url = 'http://127.0.0.1:%s/mcp' % os.environ.get('UE_MCP_PORT', '8000')   # UE_MCP_PORT: an editor started on its own port (the gameplay recorder's windowless one)
         self.timeout = timeout
         self.session = None
         self.version = '2025-03-26'

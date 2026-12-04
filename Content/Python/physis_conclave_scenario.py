@@ -33,6 +33,8 @@ import sys
 
 import unreal
 
+import physis_story_rays
+
 import physis_conclave_plan as plan
 import physis_gameplay_tools as game
 from physis_aaa_tools import wrap_text
@@ -74,7 +76,7 @@ TEMPLE = (76000.0, 0.0)
 STILL_UNTIL = ',shepherd,'  # Conclave Still Points stop setting objectives once the Shepherd has fallen
 SANCTUM = 3400.0 + 600.0
 # The Heartbloom pedestal's Done text, identical to physis_center_scenario.py's (agreed with the Center session, 2026-11-06).
-HEARTBLOOM_DONE = ("The Heartbloom opens in Physis's hands, and she understands how a wound is closed.~Mend learned: Z / |DL|.  "
+HEARTBLOOM_DONE = ("The Heartbloom opens in Physis's hands, and she understands how a wound is closed.~Mend learned: Z / |LB|.  "
                    "Heals 6 health for 25 Divinity.~A Divinity current has opened in the sanctum.~Step into it to follow it to "
                    "the Conclave, or explore the Center first.")
 # On the sanctum's ring floor, 16 m north of the pedestal: the first place (8 m out) put the north crystal of the six
@@ -1798,6 +1800,7 @@ def place(ground=None):
     voices(p)
     tutorials(p)
     rays = divinity_rays(p)
+    story_rays = physis_story_rays.place(LEVEL)  # the main story's green rays (physis_story_rays.py)
     sound_scape(p)
     residents(p)
     arrival_off()

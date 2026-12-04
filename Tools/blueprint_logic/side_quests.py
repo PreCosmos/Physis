@@ -15,6 +15,7 @@ back to 0):
                 of a three-part thing she holds, and where to take it once she holds it. The Conclave's are in the left
                 column, the Grove's and Arche's in the right.
   Completed     the main quest's finished objectives (as before), and every finished side quest with its reward
+  Achievements  every Steam achievement (physis_achievements.py): what this save has earned in gold, the rest dim
 The quests and how the game marks them are in Content/Python/physis_side_quests.py; nothing in play was changed to
 track them, the page only reads BP_Physis.Flags. Run again, it replaces its own page (it finds it by its marker).
 """
@@ -26,6 +27,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'Tools'), str(ROOT / 'Content/Python')]
 from unreal_mcp import UnrealMCP  # noqa: E402
 import physis_side_quests as data  # noqa: E402
+import physis_achievements as ach  # noqa: E402
 
 HUD = '/Game/Characters/Physis/Blueprints/BP_PhysisHUD'
 P = '/Game/Characters/Physis/Blueprints/BP_Physis'
@@ -131,8 +133,6 @@ def page(old, tag=''):
     achievements = '\n'.join(keep)
     for was, now in ((900.0, across(.55)), (920.0, across(.55, 20)), (1200.0, across(.55)), (1220.0, across(.55, 20))):
         achievements = achievements.replace('(* %s %s)' % (U, was), now)
-    if len(keep) < 8:
-        raise ValueError('the achievement lines changed: %d found' % len(keep))
     limit = '(< (`self.LineY`) (- SizeY %s))' % u(150)
     names = {'F': '_sqflags' + tag, 'R': '_sqrow' + tag, 'S': '_sqsection' + tag}
     out = ['(if (== _menupage_2 2)',
@@ -140,27 +140,33 @@ def page(old, tag=''):
            '(bind {R} (`%s.MenuRow` _asbp_physis))' % P,
            '(if %s\n(set `%s.MenuRow` (select `bool` (> {R} 0) :`false` 0 :`true` (- {R} 1)) _asbp_physis))' % (
                pressed('Up', 'W', 'Gamepad_DPad_Up', 'Gamepad_LeftStick_Up'), P),
-           '(if %s\n(set `%s.MenuRow` (select `bool` (< {R} 2) :`false` 2 :`true` (+ {R} 1)) _asbp_physis))' % (
+           '(if %s\n(set `%s.MenuRow` (select `bool` (< {R} 3) :`false` 3 :`true` (+ {R} 1)) _asbp_physis))' % (
                pressed('Down', 'S', 'Gamepad_DPad_Down', 'Gamepad_LeftStick_Down'), P),
-           '(bind {S} (select `bool` (> (`%s.MenuRow` _asbp_physis) 2) :`false` (`%s.MenuRow` _asbp_physis) :`true` 2))' % (P, P),
+           '(bind {S} (select `bool` (> (`%s.MenuRow` _asbp_physis) 3) :`false` (`%s.MenuRow` _asbp_physis) :`true` 3))' % (P, P),
            '(`self.DrawRect` (struct :`R` 1.0 :`G` 0.78 :`B` 0.36 :`A` 0.35) %s %s %s (- SizeY %s))' % (u(385), u(140), u(2), u(290))]
-    for row, name in enumerate(('Main Quest', 'Side Quests', 'Completed')):
+    for row, name in enumerate(('Main Quest', 'Side Quests', 'Completed', 'Achievements')):
         y = u(150 + 56 * row)
         out.append('(if (== {S} %d)\n(`self.DrawRect` (struct :`R` 1.0 :`G` 0.8 :`B` 0.4 :`A` 0.12) %s %s %s %s))' % (row, u(96), u(142 + 56 * row), u(270), u(46)))
         out.append('(`self.DrawTextPlate` %s %s %s (* %s 0.35))' % (lit(name), u(110), y, u(1.3)))
         out.append('(`self.DrawText` %s (make `LinearColor` (select `bool` (== {S} %d) :`false` 0.62 :`true` 1.0) (select `bool` (== {S} %d) :`false` 0.68 :`true` 0.82) '
                    '(select `bool` (== {S} %d) :`false` 0.74 :`true` 0.42) 1.0) %s %s %s (* %s 0.35))' % (lit(name), row, row, row, u(110), y, FONT, u(1.3)))
-    out.append(text(lit('W, S / D-pad: section'), u(110), u(330), .8, DIM))
+    out.append(text(lit('W, S / D-pad: section'), u(110), u(386), .8, DIM))
     # ---- Main Quest
     out.append('(if (== {S} 0)')
     out.append(text(lit('Main Quest'), u(420), u(150), 1.5, GOLD))
     out.append('(`self.DrawLines` (`%s.Objective` _asbp_physis) %s %s %s %s 1.0 0.92 0.78)' % (P, u(420), u(196), u(1.2), u(36)))
-    out.append(achievements + ')')
+    out.append(')')      # the two achievements that stood here are in the fourth section, with the rest
     # ---- Side Quests
     out.append('(if (== {S} 1)')
     out.append(text(lit('Side Quests'), u(420), u(150), 1.5, GOLD))
     active = []
-    for column, worlds in ((u(420), ('The Conclave',)), (across(.5), ('The Wounded Grove', 'Arche'))):
+    worlds_all = []
+    for row in data.QUESTS:
+        if row[0] not in worlds_all:
+            worlds_all.append(row[0])
+    # the worlds in play order, the first of them in the left column (the Conclave alone, as before, while there were three)
+    left = tuple(worlds_all[:1] if len(worlds_all) <= 3 else worlds_all[:(len(worlds_all) + 1) // 2])
+    for column, worlds in ((u(420), left), (across(.5), tuple(w for w in worlds_all if w not in left))):
         out.append('(set `self.LineY` %s)' % u(204))
         for world, title, given, held, parts, done, about, back, reward in data.QUESTS:
             if world not in worlds:
@@ -185,14 +191,29 @@ def page(old, tag=''):
     out.append('(set `self.LineY` %s)' % u(252))
     out.append('(for _array_element (`KismetStringLibrary.ParseIntoArray` (`%s.QuestDone` _asbp_physis) "@")\n(if %s\n%s))' % (
         P, limit, lines('_array_element', u(420), DIM)))
-    out.append(text(lit('Side Quests'), across(.62), u(204), 1.3, GOLD))
+    out.append(text(lit('Side Quests'), across(.56), u(204), 1.3, GOLD))
     out.append('(set `self.LineY` %s)' % u(252))
     finished = []
     for world, title, given, held, parts, done, about, back, reward in data.QUESTS:
         finished.append(has(done))
-        out.append('(if %s\n(if %s\n%s\n%s\n%s\n%s))' % (has(done), limit, text(lit(title), across(.62), '(`self.LineY`)', 1.0, CREAM), down(28),
-                                                   lines(lit('%s. Reward: %s.' % (world, reward)), across(.62), DIM, .85, 26.0), down(14)))
-    out.append('(if (not %s)\n%s)' % (chain('or', finished), text(lit('None yet.'), across(.62), u(252), .95, DIM)))
+        # one line each: thirty finished quests fit the page (two lines each held ten)
+        out.append('(if %s\n(if %s\n%s\n%s))' % (has(done), limit, text(lit('%s  (%s: %s)' % (title, world, reward)), across(.56), '(`self.LineY`)', .82, CREAM), down(22)))
+    out.append('(if (not %s)\n%s)' % (chain('or', finished), text(lit('None yet.'), across(.56), u(252), .95, DIM)))
+    out.append(')')
+    # ---- Achievements (Content/Python/physis_achievements.py): every one, in two columns; what this save has earned in
+    # gold, the rest dim, and the three Steam hides until they are earned as "Hidden"
+    out.append('(if (== {S} 3)')
+    flags, log, var = '{F}', '(`%s.LogData` _asbp_physis)' % P, '(`%s.%%s` _asbp_physis)' % P
+    held = [ach.condition(cond, flags, log, var) for _api, _name, _text, _hidden, cond, _icon in ach.ACHIEVEMENTS]
+    count = chain('+', ['(select `bool` %s :`false` 0 :`true` 1)' % h for h in held])
+    out.append(text(lit('Achievements'), u(420), u(150), 1.5, GOLD))
+    out.append(text('(`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Conv_IntToString` %s) " of %d")' % (count, len(held)), across(.5), u(158), 1.0, DIM))
+    per = (len(held) + 1) // 2
+    for k, (api, name, words, hidden, cond, _icon) in enumerate(ach.ACHIEVEMENTS):
+        x, y = (u(420), across(.5))[k // per], 204 + (k % per) * 48
+        out.append('(if %s\n%s\n%s\n(else\n%s\n%s))' % (
+            held[k], text(lit(name), x, u(y), 1.0, GOLD), text(lit(words), x, u(y + 23), .78, CREAM),
+            text(lit('Hidden' if hidden else name), x, u(y), 1.0, DIM), text(lit('Keep going.' if hidden else words), x, u(y + 23), .78, DIM)))
     out.append('))')
     code = '\n'.join(out)
     for key, name in names.items():

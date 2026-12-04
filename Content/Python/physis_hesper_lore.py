@@ -21,7 +21,7 @@ HESPER_SCANS = (
     # Places.
     ('Rooms', 'The Sunward Stair', 'Divinity speaks. Hesper, on Arche. The stair where the city came to watch the sun not set. The current that carried you here returns to the Center from this pool. This is a Still Point.', (-494, 30, None), True),
     ('Rooms', 'The Long Terrace', 'Divinity speaks. The road into Hesper along the edge of the plateau. The sun has stood on that horizon for longer than there have been First Ones to see it. Every shadow in this city points the same way.', (-430, 50, None), True),
-    ('Rooms', 'The House of Listeners', 'Divinity speaks. Where the Serene of Hesper went when they stopped speaking. Aeon has come here from Kathodos. Something in the air makes your own thoughts sound like someone else\'s.', (-296, 8, None), True),
+    ('Rooms', 'The House of Listeners', 'Divinity speaks. Where the Serene of Hesper went when they stopped speaking. Aeon has come here from Kathodos. In this house they talk with their hands, where the tone cannot reach.', (-296, 8, None), True),
     ('Rooms', 'The Tuning Court', 'Divinity speaks. Where Hesper\'s bell-wrights tuned what they cast. A fallen bell lies in it, wrapped in the Concord\'s tone so that it cannot ring.', (-222, 40, None), True),
     ('Rooms', 'The Choir Wall', 'Divinity speaks. The Concord\'s tone, standing in the air from the edge to the cliffs. It is not a wall of anything. It is one note, held so hard that nothing out of tune with it can pass.', (-170, 40, None), True),
     ('Rooms', 'The Bell Market', 'Divinity speaks. Where the city bought and sold and argued about the price. The ways part here: west to the Reed Terraces, east to the Amber Galleries and the Watch Spire, north along the Nave to the Concord.', (-70, 20, None), True),
@@ -32,7 +32,7 @@ HESPER_SCANS = (
     ('Rooms', 'The Concord', 'Divinity speaks. The engine the Vigil raised when the war began, so that Hesper would only ever say one thing. Its horn faces the city. It has not drawn breath in eleven years.', (380, 12, None), True),
     ('Rooms', 'The Hall of Withheld Votes', 'Divinity speaks. Where Hesper counted its disagreements. Three speaking stones stand before its door, sealed in the tone, and the door will not open while they are silent.', (-330, 260, None), True),
     # Story.
-    ('Story', 'The Concord', 'Inscribed by the Vigil. Let Hesper speak with one voice, so that no enemy hears us hesitate. Below it, cut much later by another hand: and so that we never hear ourselves.', (-160, 46, None), True),
+    ('Story', 'The Vigil\'s Inscription', 'Inscribed by the Vigil. Let Hesper speak with one voice, so that no enemy hears us hesitate. Below it, cut much later by another hand: and so that we never hear ourselves.', (-160, 46, None), True),
     ('Story', 'The Three Bells', 'Divinity speaks. Hesper\'s bells rang for a vote: low for no, high for yes, the middle bell for not yet. The Concord silenced all three, because a people with one voice has nothing to vote on. Its gate was cast to open only when they ring.', (126, 10, None), True),
     ('Story', 'Unison', 'Divinity speaks. The Concord\'s tone, where it is strongest, stands up in the air in walls and veils. It does not burn. It refuses. Anything out of tune with it is simply not allowed through.', (300, 40, None), True),
     ('Story', 'The Choir', 'Divinity speaks. The Concord\'s AL: tools without will, the same the Vigil sent to Meridian and set to keep the Lens at Kathodos. They keep the tone sounding. Nothing has ever told them to stop.', (-40, 40, None), True),
@@ -62,15 +62,15 @@ HESPER_ENEMIES = {
     2: ('SM_CE_ALLancer', 9, 1.0, 160, ('Enemies', 'Choir Lancer', 'Level 2. An AL that holds its distance and fires long volleys. Its bolts falter inside your note. Nine health.'), 0),
     3: ('SM_CE_ALBulwark', 16, 1.0, 180, ('Enemies', 'Choir Bulwark', 'Level 3. A heavy AL plated against the blade. Light blows glance off it: strike heavy, Settle it, or tether it to something softer. Sixteen health.'), 1),
     4: ('SM_CE_EchoHunter', 20, 1.0, 200, ('Enemies', 'Choir Hunter', 'Level 4. Fast, and it never stays put. Light Step through its volleys and strike as it turns. Twenty health.'), 3),
-    5: ('SM_CE_ALReaver', 26, 1.0, 210, ('Enemies', 'Choir Reaver', 'Level 4. The Choir\'s guard, set over the bells and the Nave. Hold your note and its volleys go out before they reach you. Twenty-six health.'), 0),
-    6: ('SM_CE_ALSiegeframe', 60, 1.0, 360, ('Enemies', 'Choir Siegeframe', 'Level 5, end-game. It walks before the Hall of Withheld Votes, to keep anyone from counting. You do not have to fight it. Sixty health.'), 0),
-    7: ('SM_SE_Cantor', 140, 1.0, 560, ('Enemies', 'The Cantor', 'Boss. The Concord\'s own voice, made by the Vigil with a First One\'s face. Its shield answers to the four tuning pylons round the court: break each pylon\'s shell with your note, stop it with the sidearm, then fight the Cantor. Its face turns every blow. One hundred and forty health.'), 4),
+    5: ('SM_CE_ALReaver', 26, 1.0, 210, ('Enemies', 'Choir Reaver', 'Level 4. The Choir\'s guard, set over the bells and the Nave. Hold your note and its volleys go out before they reach you. Twenty-six health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
+    6: ('SM_CE_ALSiegeframe', 60, 1.0, 360, ('Enemies', 'Choir Siegeframe', 'Level 5, end-game. It walks before the Hall of Withheld Votes, to keep anyone from counting. You do not have to fight it. Sixty health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
+    7: ('SM_SE_Cantor', 140, 1.0, 560, ('Enemies', 'The Cantor', 'Boss. The Concord\'s own voice, made by the Vigil with a First One\'s face. Its shield answers to the four tuning pylons round the court: break each pylon\'s shell with your note, stop it with the sidearm, then fight the Cantor. Its face turns every blow. One hundred and forty health. Once you have learned to Settle, it is guarded, and no blade or shot will mark it. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 4),
     8: ('SM_AE_Mote', 4, 1.0, 140, ('Enemies', 'Dusk Mote', 'Level 1. A small air-swimmer of Arche, gold in this light. The tone has made it frantic. Strike it and it scatters like breath on glass, to gather again somewhere quieter. Four health.'), 3),
     9: ('SM_AE_Medusa', 9, 1.0, 190, ('Enemies', 'Bell Medusa', 'Level 2. A drifting bell with long tendrils. It hums the Concord\'s note and cannot stop. When it tips back and calls, it is about to lash: step out of its reach, or parry. Nine health.'), 0),
     10: ('SM_AE_Shellback', 18, 1.0, 170, ('Enemies', 'Shellback', 'Level 3. A grazer in a grown shell. Light blows glance off the shell: strike heavy, Settle it, or tether it to something softer. Eighteen health.'), 1),
     11: ('SM_AE_Ray', 20, 1.0, 230, ('Enemies', 'Sky Ray', 'Level 4. A wing with a tail, and the tail is the weapon. When it banks and calls, step aside from the whip, then strike as it turns. Twenty health.'), 3),
-    12: ('SM_AE_Stalker', 28, 1.0, 220, ('Enemies', 'Crest Stalker', 'Level 4. A hunter that keeps a territory. Parry it, and strike while it recovers. Twenty-eight health.'), 0),
-    13: ('SM_AE_Leviathan', 70, 1.0, 620, ('Enemies', 'Leviathan', 'Level 5, end-game. One of Arche\'s oldest animals, circling the Hall. You do not have to fight it. If you do, it will scatter and gather again by morning, and there is no morning here.'), 0),
+    12: ('SM_AE_Stalker', 28, 1.0, 220, ('Enemies', 'Crest Stalker', 'Level 4. A hunter that keeps a territory. Parry it, and strike while it recovers. Twenty-eight health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
+    13: ('SM_AE_Leviathan', 70, 1.0, 620, ('Enemies', 'Leviathan', 'Level 5, end-game. One of Arche\'s oldest animals, circling the Hall. You do not have to fight it. If you do, it will scatter and gather again by morning, and there is no morning here. Seventy health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
 }
 
 # ---------------------------------------------------------------- people
@@ -111,7 +111,7 @@ PEOPLE = (
      '', QUEST_WALL, {}),
     ('AeonDone', 'Aeon', 'SM_AP_Aeon', 'bm_george', 'firstone', (H[0] + 6.0, H[1] - 4.0), 200, ',cantor,', '',
      ('Listen. The whole city is talking. Most of it is arguing. It is the most beautiful thing I have heard since your kind first looked up.',
-      'Vaelun came down the Nave a little while ago and sat on the steps of the market, and three of the Serene sat down beside her, and nobody said anything sensible at all. It was perfect.',
+      'One of the Vigil came down the Nave a little while ago and sat on the steps of the market, and three of the Serene sat down beside her, and nobody said anything sensible at all. It was perfect.',
       'You can ask them now, both peoples, to the same table. Asking is the easy part. Keeping them there when they begin to disagree will be the work of your life.',
       'Take this. It is not a gift from me. It is Divinity, and it was always yours. I am only standing where it fell.'),
      (('Will the Vigil come to the table?', ('Some of them. The ones who heard their own voices tonight and did not like what they had been saying. It is a start.',)),
@@ -121,7 +121,7 @@ PEOPLE = (
     ('Liss', 'Liss', 'SM_AP_Serene0', 'af_nicole', 'firstone', (H[0] - 10.0, H[1] + 14.0), 160, '', ',hs_stones,',
      ('I sang in the Hall of Withheld Votes. When the city could not agree I sang the counting, so that everyone would hear the numbers and nobody would shout.',
       'The Vigil sealed the Hall\'s three speaking stones in the tone, so that no vote could ever be counted again. The door opens only when they speak.',
-      'You hold a note the Concord cannot. Would you go to the Hall, east of the Long Terrace, and let the stones speak? I would like to hear a number again.'),
+      'Aeon says you can hold a note the Concord cannot. Would you go to the Hall, east of the Long Terrace, and let the stones speak? I would like to hear a number again.'),
      (('What did you sing?', ('Numbers. Forty for, thirty-one against, nine not yet. It was the most important music in the city, and the most boring. I loved it.',)),),
      ',liss,', '', {}),
     ('LissThanks', 'Liss', 'SM_AP_Serene0', 'af_nicole', 'firstone', (H[0] - 10.0, H[1] + 14.0), 160, ',hs_stones,', '',
@@ -142,7 +142,7 @@ PEOPLE = (
     # Anwe, the youngest.
     ('Anwe', 'Anwe', 'SM_AP_Serene2', 'af_sky', 'firstone', (H[0] - 4.0, H[1] - 18.0), 120, '', ',reedflute,',
      ('I was born after the Concord. I have never said a thing that was mine out loud.',
-      'Before the Choir came I cut a flute from the reeds by the last pool on the Terraces and I dropped it there. I want to see whether it plays my note or theirs.'),
+      'I cut a flute from the reeds by the last pool on the Terraces. Then the Choir came, and I dropped it there. I want to see whether it plays my note or theirs.'),
      (('What would you say, if you could?', ('I do not know yet. I think that is what I would say.',)),),
      ',anwe,', '', {}),
     ('AnweThanks', 'Anwe', 'SM_AP_Serene2', 'af_sky', 'firstone', (H[0] - 4.0, H[1] - 18.0), 120, ',reedflute,', '',
@@ -177,7 +177,7 @@ BELLS = (
 
 HESPER_TUTORIALS = (
     ('Divinity current: step into the light to travel between Arche and the Center.', (plan.STAIR[0] + 8.0, plan.STAIR[1] + 6.0), (.35, 2.0, 1)),
-    ('Dissonance: C / hold |DPadUp|     Hold a note of your own: Unison thins inside the ring around you, and the Choir\'s bolts falter.',
+    ('Dissonance: C / |LB|     Hold a note of your own: Unison thins inside the ring around you, and the Choir\'s bolts falter.',
      (plan.wall_x(30.0) - 16.0, 30.0), (.6, 3.0, 1)),
     ('A note lasts eight seconds, then rests two. Unison never closes on you while you stand in it.', (plan.TERRACE_STILL[0], plan.TERRACE_STILL[1]), (.6, 3.0, 1)),
 )
@@ -185,7 +185,7 @@ HESPER_TUTORIALS = (
 ARRIVAL_LINE = ('Arrival at Hesper', 'Divinity speaks. Arche again: Hesper, the Evening, the Vigil\'s seat, where the sun never sets. Listen to your own thoughts. They sound like someone else\'s. Aeon is waiting for you.')
 
 TUNING_DONE = ('Aeon stands beside the fallen bell and hums, very low, a note that is not the Concord\'s. Physis finds it, and holds it, and the tone round the bell thins and parts.~'
-               'Dissonance learned: C / hold |DPadUp|.  Hold a note of your own: Unison thins inside the ring around you, and shells of it break when held.~'
+               'Dissonance learned: C / |LB|.  Hold a note of your own: Unison thins inside the ring around you, and shells of it break when held.~'
                'A note lasts eight seconds, then rests two.~'
                'The Choir Wall is north of here.')
 

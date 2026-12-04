@@ -21,11 +21,11 @@ ARCHE_SCANS = (
     ('Rooms', 'The Hearthold', 'Divinity speaks. What is left of the people of Kathodos: the Serene, who would not leave and would not fight. They have lived on this one tier since the city was unwoven. The Lens\'s keepers do not come here. They were never told the Serene were an enemy.', (-296, 8, None), True),
     ('Rooms', 'The First Arch', 'Divinity speaks. The oldest standing thing in Kathodos, and the only one the unweaving did not take. The stone here remembers being raised. Aeon says it can be heard, by someone who is made of what it is made of.', (-219, 36, None), True),
     ('Rooms', 'The Great Chasm', 'Divinity speaks. The river that cut this is gone. A bridge crossed here, the Span, the widest in the city. Its stones are still above you. Nothing that walks, leaps or links will carry you over; if you fall, the knots on either rim will draw you out.', (-164, 22, None), True),
-    ('Rooms', 'The Concourse', 'Divinity speaks. Where the Lower Tier\'s ways part: west to the Cisterns, north to the First Stair and the tiers above. Three great mirrors once lit this city by turning the Lens\'s light. This is a Still Point.', (-66, 16, None), True),
+    ('Rooms', 'The Lower Concourse', 'Divinity speaks. Where the Lower Tier\'s ways part: west to the Cisterns, north to the First Stair and the tiers above. Three great mirrors once lit this city by turning the Lens\'s light. This is a Still Point.', (-66, 16, None), True),
     ('Rooms', 'The Cisterns', 'Divinity speaks. Kathodos kept its water here, in a bowl the First Ones lined by hand. The western Mirror stands on the island. The causeway to it was unwoven with everything else, and what is rewoven over water does not hold for long.', (10, -156, None), True),
     ('Rooms', 'The Middle Tier', 'Divinity speaks. The second tier, where the city\'s makers lived. East lies the Crystal Garden; north, the Second Stair, in pieces above its own footings.', (132, 16, None), True),
     ('Rooms', 'The Crystal Garden', 'Divinity speaks. The First Ones grew these as other peoples grow trees, over ten thousand years. The eastern Mirror stands on the pinnacle. The Garden\'s old looms will hold a few shapes at a time and no more: choose which.', (144, 202, None), True),
-    ('Rooms', 'The Galleries', 'Divinity speaks. A mesa the First Ones carved into halls and then lost the stairs to. The northern Mirror stands on its top, sixty feet up. The way is in the air, in pieces.', (314, 220, None), True),
+    ('Rooms', 'The Galleries', 'Divinity speaks. A mesa the First Ones carved into halls and then lost the stairs to. The northern Mirror stands on its top, eighteen metres up. The way is in the air, in pieces.', (314, 220, None), True),
     ('Rooms', 'The Lens Court', 'Divinity speaks. The Vigil\'s wall, and in it the Veil: hard light, woven by the Lens itself. Nothing you carry opens it. It was made to fall only if the city\'s three Mirrors were turned on it, which the Vigil made sure could never happen again.', (316, 8, None), True),
     ('Rooms', 'The Sundering Lens', 'Divinity speaks. A thing that unweaves. It does not break what it strikes: it makes it forget its shape. The Vigil raised it to keep the sky empty, and fed it their own city when it was hungry. Its keeper is the Sunderer.', (412, 10, None), True),
     ('Rooms', 'The Ossuary of Names', 'Divinity speaks. The First Ones do not bury bodies. They keep names, cut in stone, and they keep them here. A vault below still holds something the Serene set aside.', (-326, 262, None), False),
@@ -33,12 +33,12 @@ ARCHE_SCANS = (
     ('Story', 'The Unweaving', 'Recorded by the Serene. When the first human engines crossed our sky, the Vigil asked the city for its bridges. They said a people who cannot be reached cannot be harmed. We said a people who cannot be reached are already gone. They took the bridges. We were both right.', (-284, -22, None), False),
     ('Story', 'The Count', 'Recorded by Aeon. I have counted the stones that hang over Kathodos: four hundred thousand and eleven. Each one knows where it stood. I have asked them. It is the Lens that will not let them go home.', (-270, 16, None), False),
     ('Story', 'The Ward', 'Divinity speaks. The Lens\'s keepers are AL: tools without will, the same the Vigil sent against Meridian. These were never sent anywhere. They were told to keep the city in pieces, and nothing has told them otherwise.', (-380, 34, None), True),
-    ('Story', 'What the Vigil Feared', 'Recorded by Maruth, Lens-keeper of the Vigil. We watched a young species find Divinity and, within one lifetime, make a weapon of it. We had needed ten thousand years to be sure we never would. I do not ask to be forgiven for being afraid. I ask whether you would not have been.', (336, -14, None), False),
+    ('Story', 'What the Vigil Feared', 'Recorded by Maruth, Lens-keeper of the Vigil. We watched a young species find Divinity and, within one lifetime, make a weapon of it. We had needed ten thousand years before we trusted ourselves with one. I do not ask to be forgiven for being afraid. I ask whether you would not have been.', (336, -14, None), False),
     ('Story', 'The Air-Swimmers', 'Divinity speaks. Arche had animals before it had First Ones: soft things that swim in the air, with crystal in their flesh. The Serene fed them from the terraces. The Lens has made them forget what they were, as it does to everything. They are not your enemy. They do not know that.', (-60, 60, None), True),
     ('Story', 'The Makers\' Row', 'Recorded by a maker of the Middle Tier. We built nothing here that could not be taken apart by the hands that built it. That was our law, and I was proud of it until I saw it used.', (150, -30, None), False),
     # How things work.
     ('Items', 'Sundered Stone', 'Divinity speaks. Stone the Lens has unwoven. It has not fallen, because it has forgotten that it has weight. Where a ring of slivers turns round a pearl of light, something can be made to remember its shape: look at it and Reweave.', (-158, 36, None), True),
-    ('Items', 'Restless Stone', 'Divinity speaks. Some things you reweave will not stay. This near the Lens, or over water, a shape holds only as long as the stone can keep hold of the memory, and then lets go. Cross while it stands.', (16, -172, None), True),
+    ('Items', 'Restless Stone', 'Divinity speaks. Some things you reweave will not stay. Near the Lens, or over water, a shape holds only as long as the stone can keep hold of the memory, and then lets go. Cross while it stands.', (16, -172, None), True),
     ('Items', 'Loom', 'Divinity speaks. An old maker\'s loom: a frame that holds shapes for the stones round it. It holds only so many. Reweave one more and the oldest lets go. What you need is rarely everything at once.', (150, 214, None), True),
     ('Items', 'Bulwark', 'Divinity speaks. A wall that was unmade. Reweave it and it will stand for a little while between you and whatever is firing at you.', (-20, 30, None), True),
     ('Items', 'Great Mirror', 'Divinity speaks. One of the three mirrors that carried the Lens\'s light down into the city. Its frame was unwoven so that it could never be turned. Reweave it, and it will turn toward the Veil of its own accord: it remembers that too.', (24, -200, 1050), True),
@@ -65,17 +65,17 @@ ARCHE_ENEMIES = {
     2: ('SM_CE_ALLancer', 9, 1.0, 160, ('Enemies', 'Ward Lancer', 'Level 2. An AL that holds its distance and fires long volleys. Parry just before a bolt lands, dodge, or reweave a bulwark and let it waste its fire. Nine health.'), 0),
     3: ('SM_CE_ALBulwark', 16, 1.0, 180, ('Enemies', 'Ward Bulwark', 'Level 3. A heavy AL plated against the blade. Light blows glance off it: strike heavy, Settle it, or tether it to something softer. Sixteen health.'), 1),
     4: ('SM_CE_EchoHunter', 20, 1.0, 200, ('Enemies', 'Ward Hunter', 'Level 4. Fast, and it never stays put. Light Step through its volleys and strike as it turns. Twenty health.'), 3),
-    5: ('SM_CE_ALReaver', 26, 1.0, 210, ('Enemies', 'Ward Reaver', 'Level 4. The Ward\'s guard, set over what the Vigil most wanted kept apart: the Mirrors and the stairs. Twenty-six health.'), 0),
-    6: ('SM_CE_ALSiegeframe', 60, 1.0, 360, ('Enemies', 'Ward Siegeframe', 'Level 5, end-game. It walks the Ossuary road because nothing ever told it to stop. You do not have to fight it. Sixty health.'), 0),
-    7: ('SM_AE_Sunderer', 120, 1.0, 520, ('Enemies', 'The Sunderer', 'Boss. The Lens\'s own keeper. Its face turns every blow and its fire unweaves cover in moments: reweave the bulwarks as you move, get behind it, or tether it to its own Ward. One hundred and twenty health.'), 4),
+    5: ('SM_CE_ALReaver', 26, 1.0, 210, ('Enemies', 'Ward Reaver', 'Level 4. The Ward\'s guard, set over what the Vigil most wanted kept apart: the Mirrors and the stairs. Twenty-six health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
+    6: ('SM_CE_ALSiegeframe', 60, 1.0, 360, ('Enemies', 'Ward Siegeframe', 'Level 5, end-game. It walks the Ossuary road because nothing ever told it to stop. You do not have to fight it. Sixty health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
+    7: ('SM_AE_Sunderer', 120, 1.0, 520, ('Enemies', 'The Sunderer', 'Boss. The Lens\'s own keeper. Its face turns every blow and its fire unweaves cover in moments: reweave the bulwarks as you move, get behind it, or tether it to its own Ward. One hundred and twenty health. Once you have learned to Settle, it is guarded, and no blade or shot will mark it. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 4),
     # Arche's own animals: living things, maddened by the Lens. They are not destroyed: struck enough, one scatters
     # like breath on glass and gathers again far off (the game's rule for the living; GAME_ROADMAP.md "Fighting").
     8: ('SM_AE_Mote', 4, 1.0, 140, ('Enemies', 'Drift Mote', 'Level 1. A small air-swimmer of Arche, older than the city. The Lens has made it frantic. It comes in shoals and darts. Strike it and it scatters like breath on glass, to gather again somewhere quieter. Four health.'), 3),
     9: ('SM_AE_Medusa', 9, 1.0, 190, ('Enemies', 'Bell Medusa', 'Level 2. A drifting bell with long tendrils. It is not hunting you. It is in pain, and you are near. When it tips back and calls, it is about to turn and lash: step out of its reach, or parry the lash. Nine health.'), 0),
     10: ('SM_AE_Shellback', 18, 1.0, 170, ('Enemies', 'Shellback', 'Level 3. A grazer in a grown shell, crystal in every seam. Light blows glance off the shell: strike heavy, Settle it, or tether it to something softer. Eighteen health.'), 1),
     11: ('SM_AE_Ray', 20, 1.0, 230, ('Enemies', 'Sky Ray', 'Level 4. The fastest thing in Kathodos, a wing with a tail, and the tail is the weapon. It never holds still. When it banks and calls, step aside from the whip, then strike as it turns. Twenty health.'), 3),
-    12: ('SM_AE_Stalker', 28, 1.0, 220, ('Enemies', 'Crest Stalker', 'Level 4. A hunter that keeps a territory, and the Lens has left it nothing else. The violet in its fractures is the unweaving, not its own light. Parry it, and strike while it recovers. Twenty-eight health.'), 0),
-    13: ('SM_AE_Leviathan', 70, 1.0, 620, ('Enemies', 'Leviathan', 'Level 5, end-game. The oldest animal on Arche, circling the Ossuary where it has always circled. One great wound from the Lens has not closed. You do not have to fight it. If you do, it will scatter and gather again by morning, and remember nothing. Seventy health.'), 0),
+    12: ('SM_AE_Stalker', 28, 1.0, 220, ('Enemies', 'Crest Stalker', 'Level 4. A hunter that keeps a territory, and the Lens has left it nothing else. The violet in its fractures is the unweaving, not its own light. Parry it, and strike while it recovers. Twenty-eight health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
+    13: ('SM_AE_Leviathan', 70, 1.0, 620, ('Enemies', 'Leviathan', 'Level 5, end-game. The oldest animal on Arche, circling the Ossuary where it has always circled. One great wound from the Lens has not closed. You do not have to fight it. If you do, it will scatter and gather again by morning, and remember nothing. Seventy health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
 }
 
 # ---------------------------------------------------------------- people
@@ -110,7 +110,7 @@ PEOPLE = (
       ('What do you see in me?', ('A weight that does not fall. Something that has not decided what shape to be. I mean that as praise. I decided a long time ago, and I have regretted how early.',))),
      ',aeon,', QUEST_ARCH, {}),
     ('AeonWeave', 'Aeon', 'SM_AP_Aeon', 'bm_george', 'firstone', (H[0] + 6.0, H[1] - 4.0), 200, ',reweave,', ',sunderer,',
-     ('I felt the Arch answer you from here. Four hundred thousand and eleven stones, and for the first time in my count one of them moved toward home.',
+     ('I felt the Arch answer you under my hand. Four hundred thousand and eleven stones, and for the first time in my count one of them moved toward home.',
       'The Lens holds the city apart, and the Veil holds you from the Lens. Three great Mirrors once carried its light down the tiers: at the Cisterns, in the Crystal Garden, on the Galleries\' mesa. Turn all three on the Veil and it will not stand.',
       'Reweave the Span first. I would like to see it once more with something walking on it.'),
      (('How does reweaving work?', ('You do not build. You remind. Look at a thing that has been unmade, where the slivers turn, and it will take its shape from its own memory.',
@@ -122,8 +122,8 @@ PEOPLE = (
       'You did not break the Lens. You gave the city back its memory, and the Lens had nothing left to hold apart. The Vigil will say you destroyed their defence. Maruth knows better. Maruth watched.',
       'There are others like this, on this world and on yours. Fewer of ours, and older, and each one built by someone who was afraid for a good reason. Remember the reason when you unmake the thing.',
       'The current at the Landing will take you back whenever you wish. Kathodos is yours to walk. For the first time since I began counting, it can be walked.'),
-     (('What will the Serene do?', ('Cross the Span. Some of us have family on the upper tiers we have not touched in an age. After that, I think, we will argue with the Vigil. We are owed a very long argument.',)),
-      ('And you?', ('I will sit on the First Stair and watch people use it. I have wanted to for longer than your world has had cities.',))),
+     (('What will the Serene do?', ('Cross the Span. Some of us have family on the upper tiers we have not touched in eleven years. After that, I think, we will argue with the Vigil. We are owed a very long argument.',)),
+      ('And you?', ('I will sit on the First Stair and watch people use it. I have wanted to every day since the bridges went.',))),
      ',arche_done,', QUEST_DONE, {'divinity': 60, 'heal': True, 'note': 'Aeon\'s thanks: 60 Divinity, and you are fully healed.'}),
     ('Ilun', 'Ilun', 'SM_AP_Serene0', 'bf_emma', 'firstone', (H[0] - 14.0, H[1] + 12.0), 130, '', ',chime,',
      ('Stranger. Forgive the lantern. I keep the Cisterns, and the Cisterns are across a chasm I cannot cross, so I keep the lantern instead.',
@@ -147,7 +147,7 @@ PEOPLE = (
      (), ',aug_agility6,', '', {'note': 'Agility Augmentation: the moment in which a block becomes a perfect parry is longer.'}),
     ('Sael', 'Sael', 'SM_AP_Serene2', 'af_nicole', 'firstone', (H[0] - 2.0, H[1] + 22.0), 180, '', ',seedstone,',
      ('Are you the weight that does not fall? Aeon talks about you. Aeon does not talk about anything.',
-      'I am Sael. I am the youngest here: I am only nine hundred. I have never seen the Garden. They say crystal grows there the way I grow impatient.',
+      'I am Sael. I am the youngest here: I am only nine hundred. I have not seen the Garden since the stairs went. They say crystal grows there the way I grow impatient.',
       'There is one seedstone left, on the Mirror\'s island in the Cisterns. If you bring it I will plant it right here, where I can watch it, and it will be the first new thing in Kathodos in my whole life.'),
      (('Is it hard, waiting?', ('The old ones are better at it. I keep thinking something is about to happen. Today I was right, which will make me unbearable.',)),),
      ',sael,', '', {}),
@@ -222,7 +222,7 @@ PEOPLE = PEOPLE + KEEPERS
 
 ARCHE_TUTORIALS = (
     ('Divinity current: step into the light to travel between Arche and the Center.', (plan.LANDING[0] + 8.0, plan.LANDING[1] + 6.0), (.35, 2.0, 1)),
-    ('Reweave: B / |R3|     Look at a turning ring of slivers and reweave: the thing remembers its shape.', (plan.SPAN_SOUTH[0] - 16.0, plan.SPAN_SOUTH[1]), (.6, 3.0, 1)),
+    ('Reweave: B / |LB|     Look at a turning ring of slivers and reweave: the thing remembers its shape.', (plan.SPAN_SOUTH[0] - 16.0, plan.SPAN_SOUTH[1]), (.6, 3.0, 1)),
     ('Restless stone holds only a few seconds: reweave the next piece from the one you stand on.', (plan.CISTERN_SHORE[0], plan.CISTERN_SHORE[1]), (.6, 3.0, 1)),
     ('Bulwarks: reweave a broken wall for cover. It stands a little while, then lets go.', (plan.CONCOURSE[0] + 30.0, plan.CONCOURSE[1]), (.6, 3.0, 1)),
 )
@@ -230,7 +230,7 @@ ARCHE_TUTORIALS = (
 ARRIVAL_LINE = ('Arrival on Arche', 'Divinity speaks. Arche. The Beginning. A city that was taken apart by the people who built it, and left hanging. Every stone above you knows where it belongs. Find who is still here, and listen.')
 
 ARCH_DONE = ('Aeon lays a hand on the First Arch, and Physis hears it: every stone remembering the one beneath it.~'
-             'Reweave learned: B / |R3|.  Look at a turning ring of slivers and reweave, and the thing takes its shape again.~'
+             'Reweave learned: B / |LB|.  Look at a turning ring of slivers and reweave, and the thing takes its shape again.~'
              'The city\'s bones hold for good. Restless stone holds a little while. A loom holds only so many shapes.~'
              'The Span lies north of here. Reweave it.')
 

@@ -388,6 +388,10 @@ RAY_LOOKS = {  # instance: linear colour, Intensity
     'MI_DivinityRay_Puzzle': ((1.0, .55, .1), .65),  # open-world puzzles (three sealed by Settle thorns): Divinity gold
     'MI_DivinityRay_Vault': ((.6, .2, 1.0), .55),    # ability vaults, sealed until later levels: First One violet
     'MI_DivinityRay_Cache': ((.1, .75, 1.0), .5),    # Echo Caches, opened by Settle: Settle cyan
+    # The main story's next step (author, 2026-12-03: "make main story objectives have a bigger light ray than the rest
+    # of the rays and with a distinct green color"): Tools/blueprint_logic/story_rays_logic.py, physis_story_rays.py.
+    # Pure green, dimmer than the gold: green is so bright to the eye that at the gold's strength its core went white.
+    'MI_DivinityRay_Story': ((.03, 1.0, .03), .5),
 }
 
 
@@ -1232,7 +1236,7 @@ def blueprints():
     # Settle and Mend inputs, added beside the existing mappings.
     imc = unreal.load_asset('/Game/Input/IMC_Default')
     existing = {(m.action.get_name(), game.key_name(m.key)) for m in imc.get_editor_property('default_key_mappings').get_editor_property('mappings')}
-    for name, keys in (('IA_Settle', ('V', 'Gamepad_DPad_Right')), ('IA_Mend', ('Z', 'Gamepad_DPad_Left'))):
+    for name, keys in (('IA_Settle', ('V',)), ('IA_Mend', ('Z',))):   # on a pad she uses LB with it selected (Tools/blueprint_logic/pad_abilities.py)
         path = game.ACTIONS + '/' + name
         action = unreal.load_asset(path) if library.does_asset_exist(path) else tools.create_asset(name, game.ACTIONS, unreal.InputAction, unreal.InputAction_Factory())
         game.save(action)

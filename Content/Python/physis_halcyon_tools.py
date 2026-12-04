@@ -268,7 +268,8 @@ NEW_BLUEPRINTS = ('BP_Trace', 'BP_HalcyonDirector', 'BP_HalcyonCurrent')
 
 
 def trace_input():
-    """IA_TraceRead on T, and on the pad's D-pad down held 0.45 s (a tap is still Reload)."""
+    """IA_TraceRead on T. A pad uses it through LB with Trace Reading selected (Tools/blueprint_logic/pad_abilities.py);
+    its D-pad down hold was removed 2026-11-20."""
     imc = unreal.load_asset('/Game/Input/IMC_Default')
     path = game.ACTIONS + '/IA_TraceRead'
     action = unreal.load_asset(path) if library.does_asset_exist(path) else \
@@ -277,7 +278,7 @@ def trace_input():
     mappings = imc.get_editor_property('default_key_mappings').get_editor_property('mappings')
     existing = {(m.action.get_name() if m.action else None, game.key_name(m.key)) for m in mappings}
     added = []
-    for key, hold in (('T', False), ('Gamepad_DPad_Down', True)):
+    for key, hold in (('T', False),):   # on a pad she uses LB with it selected (Tools/blueprint_logic/pad_abilities.py)
         if ('IA_TraceRead', key) in existing:
             continue
         bound = unreal.Key()

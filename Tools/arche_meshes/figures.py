@@ -615,7 +615,7 @@ def build_head(part, rng, stone, light, crown, sliver_colour, rigid=False, elder
         sliver(part, b, up_, out, length, .021 if not rigid else .018, .0065, sliver_colour(), bow=0.0 if rigid else .004)
 
 
-def first_one(name, height, seed, pose, crown, kind='serene'):
+def first_one(name, height, seed, pose, crown, kind='serene', head_pitch=None):
     """A First One in the native form, built at about 2.3 m and scaled to `height`. kind: 'serene' (a keeper),
     'elder' (Aeon) or 'vigil' (Maruth). pose: 'folded', 'lantern', 'tablet', 'open', 'staff'."""
     rng = np.random.default_rng(seed)
@@ -805,6 +805,8 @@ def first_one(name, height, seed, pose, crown, kind='serene'):
     h0 = len(p.v)
     build_head(p, rng, lambda: stone(.05), light, crown, lambda: stone(.14), rigid=vigil, elder=elder)
     pitch = 6.0 if elder else (-2.0 if vigil else 2.0)
+    if head_pitch is not None:          # Asteria's Veiled look up (negative raises the face)
+        pitch = head_pitch
     q = math.radians(pitch)
     place(p, h0, np.array([[math.cos(q), 0, math.sin(q)], [0, 1, 0], [-math.sin(q), 0, math.cos(q)]]), V(.022, 0, 1.815))
 

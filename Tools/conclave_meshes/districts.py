@@ -2353,11 +2353,13 @@ def current():
     return weather(p, 551, ground=-.1, reach=.45, depth=.25, grime=.12)
 
 
-def still_point():
+def still_point(skirt=0.0):
     """A Still Point (the ring at BP_Checkpoint, where Physis rests and saves): nine standing stones of white marble
     on a circle of radius 3, each with a bevelled cap and a groove of light-blue light on its inner face, around a
     paved floor of staggered rings of slabs: a gold inlay over one joint, lines of light from each stone to a ring
-    of light round a disc of light at the centre. 6.8 across, the stones 0.7 to 1.1 tall."""
+    of light round a disc of light at the centre. 6.8 across, the stones 0.7 to 1.1 tall.
+    skirt (the sloped copies only): a drum of the same stone under the paving's rim, reaching that far down, so a floor
+    laid over every bump of a hillside shows a kerb, not a gap, where the ground falls away under it."""
     rng = np.random.default_rng(561)
     p = Part('SM_CN_StillPoint', (STONE, GILT, GLOW, DARK))
     cylinder(p, (0, 0, 0), .9, .08, vary(WHITE, rng, .03), STONE, 48, smooth=False)
@@ -2385,7 +2387,33 @@ def still_point():
         strut(p, lo - (0, 0, .01), hi + (0, 0, .01), .1, .02, SLATE, DARK, d)
         strut(p, lo, hi, .05, .032, LIGHT_BLUE, GLOW, d)
         strut(p, d * .62 + (0, 0, .083), d * 2.75 + (0, 0, .083), .025, .006, LIGHT_BLUE, GLOW)
+    if skirt:
+        # Drawn last and without the generator, so the ring itself comes out exactly as before; the grime keeps the
+        # stones' feet (z -0.05) as its ground and darkens the kerb below them.
+        cylinder(p, (0, 0, -skirt), 3.4, skirt, WHITE, STONE, 54, smooth=False)
+        return weather(p, 561, ground=-.05, reach=.6, depth=.3, grime=.18)
     return weather(p, 561, reach=.6, depth=.3, grime=.18)
+
+
+# Still Points on sloping ground (the Center's, 2026-12-04: Marsh 5.5, Thornveil 9.5, Highlands 11.6 and Choir 19 to 22
+# degrees, where a level ring floats over the downhill side and sinks into the hill). still_point() sheared in z by x,
+# so its floor rises toward +x at the given slope while the standing stones stay upright: a shear keeps every vertical
+# edge vertical, and only the stones' feet and caps follow the slope. An 80 cm kerb under the rim lets the floor clear
+# the hillside's bumps (the Choir's road has 49 cm where its ring stands). Placed with +x uphill and the pivot (the floor's centre) on the slope's plane;
+# physis_center_scenario.still_rings picks the nearest slope, tilts the rest and lifts the floor over the bumps.
+STILL_SLOPES = (5, 10, 15, 20)
+STILL_SKIRT = .8
+
+
+def still_point_slope(degrees):
+    def build():
+        p = still_point(STILL_SKIRT)
+        p.name = 'SM_CN_StillPointSlope%02d' % degrees
+        rise = math.tan(math.radians(degrees))
+        p.v = [[x, y, z + x * rise] for x, y, z in p.v]
+        return p
+    build.__name__ = 'still_point_slope%02d' % degrees
+    return build
 
 
 def light_cache():
@@ -2933,7 +2961,7 @@ MESHES = [hydro_bed, sluice, channel, board, pipe_bridge, buoy, pier, boat, furn
           workshop, pipe_rack, pylon, pylon_beam, spire, spire_gate, light_platform, light_ramp, lattice, crown_dais,
           cradle, freighter, crate, lift, barricade, current, still_point, light_cache, vault_door, kite, memory_core,
           ledger_page, seed_pod, aug_health, aug_katana, aug_pistol, aug_defense, aug_agility, pickup_health,
-          pickup_divinity, pickup_ammo]
+          pickup_divinity, pickup_ammo] + [still_point_slope(d) for d in STILL_SLOPES]
 VARIANTS = {hydro_bed: 3}  # SM_CN_HydroBed (wheat), SM_CN_HydroBed1 (red chard), SM_CN_HydroBed2 (beans)
 
 # Sizes (x, y, z metres) and pivots from Tools/conclave/README.md, for check.py. A 0 leaves that axis free where the
@@ -2972,6 +3000,8 @@ CONTRACT = {
     'SM_CN_Barricade': {'size': (1, 8, 4)},
     'SM_CN_Current': {'size': (7, 7, 0), 'pivot': 'any'},
     'SM_CN_StillPoint': {'size': (6.8, 6.8, 0)},
+    # Sloped Still Points: the floor runs through the pivot, so the downhill half lies below z 0.
+    **{'SM_CN_StillPointSlope%02d' % d: {'size': (6.8, 6.8, 0), 'pivot': 'any'} for d in STILL_SLOPES},
     'SM_CN_LightCache': {'size': (1, 1, 1), 'pivot': 'centre'},
     'SM_CN_VaultDoor': {'size': (1, 6, 6)},
     'SM_CN_Kite': {'size': (0, .62, .94), 'pivot': 'centre'},

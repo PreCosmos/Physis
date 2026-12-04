@@ -6,7 +6,10 @@ stilled   BP_Stilled: one of the Stilled, a memory of the Morning, or the kneeli
           Sitting) within Radius of it for Hold seconds it wakes: it thaws (custom primitive data 0, 1 .. 0), says its
           text and its voice ("Talk <Key> 0"), gives its token. A Need it waits for says Denied instead. With Pages it is
           the spoken stage: a page every Step seconds of sitting (paused, not lost, when she stands), voiced
-          "Talk <Key> <k>", and it wakes after the last
+          "Talk <Key> <k>", and it wakes after the last. Times (optional, '|'-separated seconds: when each page starts,
+          then when the stage ends) gives each page its own length instead, so a long voiced line is not cut off by
+          the next page, and keeps a page's text up past the HUD's 8 s (re-shown every 7.5 s while the page runs);
+          a Times without Count+1 entries is ignored (Asteria, 2026-11-21). Empty, the stage keeps the fixed Step
 glow      BP_SitWith: Sit With's small warm light round her; it watches her and ends the sitting when she moves, is
           struck, or a cinematic or death takes her
 director  BP_MorrowDirector: the arrival, tagged actors by token, the quests that follow from a token, the way into the
@@ -90,10 +93,11 @@ def lerp(a, b, t):
 def stilled():
     S = 'BP_Stilled'
     for name, kind in (('Show', 'string'), ('Hide', 'string'), ('Need', 'string'), ('Give', 'string'), ('Done', 'string'), ('Denied', 'string'),
-                       ('Key', 'string'), ('Pages', 'string'), ('Step', 'float'), ('Hold', 'float'), ('Radius', 'float')):
+                       ('Key', 'string'), ('Pages', 'string'), ('Step', 'float'), ('Hold', 'float'), ('Radius', 'float'), ('Times', 'string')):
         var(S, name, kind, True)
     for name, kind in (('Held', 'float'), ('Thaw', 'float'), ('Light', 'float'), ('Said', 'int'), ('Count', 'int'), ('Shown', 'bool'), ('Woken', 'bool'),
-                       ('Near', 'bool'), ('Ready', 'bool'), ('Refused', 'bool')):
+                       ('Near', 'bool'), ('Ready', 'bool'), ('Refused', 'bool'), ('NextAt', 'float'), ('EndAt', 'float'), ('ShownAt', 'float'),
+                       ('Current', 'string')):
         var(S, name, kind)
     for name in ('Wake', 'Page'):
         shell(S, name)
@@ -112,13 +116,28 @@ def stilled():
   """ + PHYSIS + """
   (for (line k) (`KismetStringLibrary.ParseIntoArray` (`self.Pages`) "|" false)
     (if (== k (`self.Said`))
+      (set `self.Current` line)
       (`@P.PhysisSay` p line)
       (`@P.PhysisNarrate` p (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "Talk " (`self.Key`)) " ") (`KismetStringLibrary.Conv_IntToString` k)))))
-  (set `self.Said` (+ (`self.Said`) 1)))""")
+  (set `self.Said` (+ (`self.Said`) 1))
+  (set `self.NextAt` (+ (* (`self.Step`) (`self.Said`)) 0.4))
+  (for (mark n) (`KismetStringLibrary.ParseIntoArray` (`self.Times`) "|" false)
+    (if (== n (`self.Said`))
+      (set `self.NextAt` (+ (`KismetStringLibrary.Conv_StringToDouble` mark) 0.4))))
+  (set `self.ShownAt` """ + gl.NOW + """))""")
     staged = '(not %s)' % empty('(`self.Pages`)')
     write(S, 'EventGraph', """(event `self.ReceiveBeginPlay`
   (set `self.Thaw` 1.0)
   (set `self.Count` (`KismetArrayLibrary.Array_Length` (`KismetStringLibrary.ParseIntoArray` (`self.Pages`) "|" false)))
+  (set `self.NextAt` 0.4)
+  (set `self.EndAt` (* (`self.Step`) (`self.Count`)))
+  (if (< (`KismetArrayLibrary.Array_Length` (`KismetStringLibrary.ParseIntoArray` (`self.Times`) "|" false)) (+ (`self.Count`) 1))
+    (set `self.Times` ""))
+  (for (mark k) (`KismetStringLibrary.ParseIntoArray` (`self.Times`) "|" false)
+    (if (== k 0)
+      (set `self.NextAt` (+ (`KismetStringLibrary.Conv_StringToDouble` mark) 0.4)))
+    (if (== k (`self.Count`))
+      (set `self.EndAt` (+ (`KismetStringLibrary.Conv_StringToDouble` mark) 0.4))))
   (`PrimitiveComponent.SetCustomPrimitiveDataFloat` (`self.Shape`) 0 1.0))
 
 (event `self.ReceiveTick`
@@ -135,10 +154,13 @@ def stilled():
     (set `self.Held` (+ (`self.Held`) DeltaSeconds))
     (if (`self.Ready`)
       (if """ + staged + """
-        (if (and (< (`self.Said`) (`self.Count`)) (>= (`self.Held`) (+ (* (`self.Step`) (`self.Said`)) 0.4)))
+        (if (and (< (`self.Said`) (`self.Count`)) (>= (`self.Held`) (`self.NextAt`)))
           (`self.Page`))
-        (if (>= (`self.Held`) (* (`self.Step`) (`self.Count`)))
+        (if (>= (`self.Held`) (`self.EndAt`))
           (`self.Wake`))
+        (if (and (and (not """ + empty('(`self.Times`)') + """) (> (`self.Said`) 0)) (and (< (`self.Held`) (`self.NextAt`)) (>= (- """ + gl.NOW + """ (`self.ShownAt`)) 7.5)))
+          (`@P.PhysisSay` p (`self.Current`))
+          (set `self.ShownAt` """ + gl.NOW + """))
         (elif (>= (`self.Held`) (`self.Hold`))
           (`self.Wake`)))
       (elif (and (>= (`self.Held`) 2.0) (not (`self.Refused`)))

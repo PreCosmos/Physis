@@ -38,7 +38,7 @@ GROVE_SCANS = (
     ('Story', 'The Hedge', 'Divinity speaks. The Array\'s defence: forestry machines given weapons and one instruction, to keep everything out. The Just built it without a mind on purpose, so that it could never be argued with. It has not been told the war has stopped. There is no one in it to tell.', (-300, 44, None), True),
     ('Story', 'Burr', 'Divinity speaks. A Mechanoid loader of the Just, very strong and very patient. The overpass came down nine years ago with a survey crew beneath it. They walked out. He has held the slab ever since, because nobody told him he could stop, and because he is not sure the road has finished falling.', (-404, 100, None), False),
     ('Story', 'Site Verdance', 'Recorded by Director Maren Voss. Verdance is the seventh of seventeen. It is the only one that grows. If you are reading this from outside the wall, understand that the wall is not there to keep you from us. It is there to keep the sky from you.', (240, -28, None), False),
-    ('Story', 'The Firing Log', 'Recorded by the Array. Discharge one: a Vigil picket, driven from low orbit. No losses on the ground. Discharge two: a Serene survey ship, engines stilled, its crew recovered by their own. Root mortality after discharge two: eleven percent. Recommendation: none. Standing order: maintain readiness.', (300, -44, None), False),
+    ('Story', 'The Firing Log', 'Recorded by the Array. Discharge one: a Vigil picket, driven from low orbit. No losses on the ground. Discharge two: a Serene survey ship, engines stilled, its crew recovered by their own. Root mortality after discharge two: eleven per cent. Recommendation: none. Standing order: maintain readiness.', (300, -44, None), False),
     # How things work.
     ('Items', 'Link Anchor', 'Divinity speaks. A knot of living root, holding a seed that resonates with every other in the valley. Look at it and use Resonance Link, and the link draws you to it. They grow where the grove wants to be reached.', (-118, 46, None), True),
     ('Items', 'Flow Source', 'Divinity speaks. Something that flows, gathered and waiting: water, charge, or Divinity itself. Use Resonance Link on it and you carry its flow with you on a thread of light, as far as the thread will stretch. Then give it to a relay, or to its socket.', (196, -284, 1350), True),
@@ -73,9 +73,9 @@ GROVE_ENEMIES = {
     2: ('SM_GE_Lancet', 9, 1.0, 170, ('Enemies', 'Hedge Lancet', 'Level 2. A machine built to cut limbs from a distance, turned on whatever moves. Its volleys are long. Parry just before a bolt lands, or dodge. Nine health.'), 0),
     3: ('SM_GE_Burl', 16, 1.0, 190, ('Enemies', 'Hedge Burl', 'Level 3. A shell of plates round a small engine. Light blows glance off it. Strike heavy, Settle it, or link it to something softer and strike that. Sixteen health.'), 1),
     4: ('SM_GE_Palisade', 20, 1.0, 200, ('Enemies', 'Hedge Palisade', 'Level 4. A wall of staves that walks. Its face turns every blow. Strike its back, or link it to another machine: what one suffers, the other suffers. Twenty health.'), 4),
-    5: ('SM_GE_Thresher', 26, 1.0, 220, ('Enemies', 'Hedge Thresher', 'Level 4. The Hedge\'s guard, set over what it was told to keep: the weir, the relay, the Rift. Parry its volleys and strike while it recovers. Twenty-six health.'), 0),
-    6: ('SM_GE_Harrow', 60, 1.0, 380, ('Enemies', 'Hedge Harrow', 'Level 5, end-game. A machine for breaking ground, and it breaks whatever stands on it. You do not have to fight it. If you do: parry everything, Settle it, and bring capsules. Sixty health.'), 0),
-    7: ('SM_GE_Warden', 110, 1.0, 430, ('Enemies', 'The Warden', 'Boss. The Hedge\'s core, grown into the Array. Its face turns every blow, and the emitters on the wall feed its guard: break those with the sidearm. Then link it to one of its own Wasps and strike the Wasp, or get behind it. One hundred and ten health.'), 4),
+    5: ('SM_GE_Thresher', 26, 1.0, 220, ('Enemies', 'Hedge Thresher', 'Level 4. The Hedge\'s guard, set over what it was told to keep: the weir, the relay, the Rift. Parry its volleys and strike while it recovers. Twenty-six health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
+    6: ('SM_GE_Harrow', 60, 1.0, 380, ('Enemies', 'Hedge Harrow', 'Level 5, end-game. A machine for breaking ground, and it breaks whatever stands on it. You do not have to fight it. If you do: parry everything, Settle it, and bring capsules. Sixty health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 0),
+    7: ('SM_GE_Warden', 110, 1.0, 430, ('Enemies', 'The Warden', 'Boss. The Hedge\'s core, grown into the Array. Its face turns every blow, and the emitters on the wall feed its guard: break those with the sidearm. Then link it to one of its own Wasps and strike the Wasp, or get behind it. One hundred and ten health. Once you have learned to Settle, it is guarded, and no blade or shot will mark it. The ring beneath it shows which of your abilities opens it: use that one, then strike.'), 4),
 }
 
 # ---------------------------------------------------------------- people
@@ -125,7 +125,7 @@ PEOPLE = (
      '', QUEST_LIFELINES, {}),
     ('ThessalyDone', 'Thessaly-4', 'SM_GP_Thessaly', 'af_kore', 'robot', (plan.CAMP[0] + 4.0, plan.CAMP[1] - 6.0), 200, ',warden,', '',
      ('The thorns are going back into the ground. I watched them come up for forty years, and I had no measurement for this. I have had to invent one.',
-      'You did not break the Array. You gave what it was forcing somewhere else to go, and the forcing had nothing left to push against. I will write that down carefully. The Just will want to say they switched it off.',
+      'You did not break the Array. You gave what it was forcing somewhere else to go, and the forcing had nothing left to push against. My report will say exactly that. The Just will want to say they switched it off.',
       'Verdance is one of seventeen. The others are not groves. Some of them are worse. But at every one of them there is someone who has been measuring, as I have, and waiting for somebody who could listen.',
       'The current in the Hollow will take you back to the Center whenever you wish. The valley is yours to walk. It will want to show you what it can do, now that it can.'),
      (('What happens to the Director?', ('She walked out of her bunker and stood under the Heartwood for an hour without saying anything. Then she asked me for my data. All of it. I think that is how she apologises.',)),
@@ -160,17 +160,17 @@ PEOPLE = (
       'Thessaly will have said the Array is killing the grove. She is right. She has been right for forty years. I have signed every one of her reports.',
       'Here is what she does not sign. Twice in this war something came down out of that sky to end us, and twice this valley threw it back. Nothing else on Earth could. If the Array stops, there is nothing between those ships and every city under them.',
       'So I will not open the gate. I could not if I wished to: the Hedge takes my orders no more than yours. But I want it understood that I would not.'),
-     (('The fleets have stopped.', ('For a week. I have had weeks before. A ceasefire is a thing that happens between firings.',)),
+     (('The fleets have stopped.', ('For two weeks. I have had weeks before. A ceasefire is a thing that happens between firings.',)),
       ('How many are with you?', ('Eleven. We have air, and water, and one another\'s company, which is wearing thin. Do not come in on our account.',))),
      '', '', {}),
     ('VossGate', 'Director Voss', 'SM_GP_Intercom', 'af_sarah', 'radio', GATE_POST, 180, '', ',warden,',
      ('You have been busy. My instruments say the grove is taking back what we took from it. For nineteen years I was told that could not be done without taking the Array down first.',
       'The gate reads the grove\'s strength. It was meant as a safeguard: the Array arms only when the valley can bear it. You are turning my safeguard into a key. I should be angrier than I am.',
-      'The Warden is behind the tree. It is the part of the Hedge that never left the wall. It will not know you from a warship. A week ago, nor would I.'),
+      'The Warden is behind the tree. It is the part of the Hedge that never left the wall. It will not know you from a warship. Two weeks ago, nor would I.'),
      (), '', '', {}),
     ('VossCore', 'Director Voss', 'SM_GP_Intercom', 'af_sarah', 'radio', CORE_POST, 180, ',arraygate,', ',warden,',
      ('I can see you on the court cameras. You are smaller than the readings suggested.',
-      'The coupling in front of you takes Divinity out of the air and drives it into the roots. You are going to send it into the heartwood instead. I know, because it is what I would try, if I were not afraid of what happens next.',
+      'The coupling in front of you takes Divinity out of the air and drives it into the roots. You are going to send it into the Heartwood instead. I know, because it is what I would try, if I were not afraid of what happens next.',
       'If you are wrong, we lose the valley and the sky together. If you are right, I have spent nineteen years hurting something for a reason that was never the only one. I do not know which I am hoping for.'),
      (), '', '', {}),
     ('Voss', 'Director Maren Voss', 'Voss', 'af_sarah', 'human', BUNKER, 100, ',warden,', '',
@@ -185,7 +185,7 @@ PEOPLE = (
 
 GROVE_TUTORIALS = (
     ('Divinity current: step into the light to travel between Earth and the Center.', (plan.HOLLOW[0] + 8.0, plan.HOLLOW[1] + 6.0), (.35, 2.0, 1)),
-    ('Resonance Link: G / |L3|     Look at a glowing knot and link: it draws you to it.~Knots only answer within their reach, and in plain sight.', (plan.GULLY_SOUTH[0] - 6.0, plan.GULLY_SOUTH[1]), (.6, 3.0, 1)),
+    ('Resonance Link: G / |LB|     Look at a glowing knot and link: it draws you to it.~Knots only answer within their reach, and in plain sight.', (plan.GULLY_SOUTH[0] - 6.0, plan.GULLY_SOUTH[1]), (.6, 3.0, 1)),
     ('Flows: link a source to carry its flow, a relay to pass it on, and its socket to deliver it.~The thread only stretches so far.', (plan.QUAY[0], plan.QUAY[1]), (.6, 3.0, 1)),
     ('Tether: link an enemy to tie it to the nearest other. What one suffers, both suffer,~whatever their armour.', (plan.UNDERSTORY[0] + 30.0, plan.UNDERSTORY[1]), (.6, 3.0, 1)),
 )
@@ -194,7 +194,7 @@ ARRIVAL_LINE = ('Arrival on Earth', 'Divinity speaks. Earth. A valley that is on
 
 # The Graft's line when she listens (it teaches the input, like the Heartbloom's).
 GRAFT_DONE = ('Physis lays her hand on the graft, and the valley answers: every root, every trunk, one thing.~'
-              'Resonance Link learned: G / |L3|.  Look at a glowing knot and link, and it draws you to it.~'
+              'Resonance Link learned: G / |LB|.  Look at a glowing knot and link, and it draws you to it.~'
               'Link a source to carry its flow, and its socket to deliver it. Link an enemy to tie it to another.~'
               'The Gully lies north of here. Cross it.')
 

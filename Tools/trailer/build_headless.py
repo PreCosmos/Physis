@@ -15,8 +15,18 @@ try:
     loaded = None
     for level in sys.argv[1:]:
         m = shots.LEVELS[level]['map']
-        if 'anim' in shots.LEVELS[level]['shots'][0] and m != loaded:
-            unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(m)
+        data = shots.LEVELS[level]
+        needs_level = 'anim' in data['shots'][0] or data.get('bind') or any(shot.get('bind') for shot in data['shots'])
+        if needs_level and m != loaded:  # a sequence that binds actors of its level is built with that level open
+            # This process is windowless and saves nothing but sequences: a staging actor spawned and removed in the
+            # level before leaves it marked changed, and that copy is thrown away.
+            policy = [getattr(unreal, n) for n in dir(unreal) if 'UnsavedChangesPolicy' in n]
+            subsystem = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+            if policy:
+                discard = [getattr(policy[0], v) for v in dir(policy[0]) if v.upper() == 'DISCARD']
+                subsystem.load_level(m, unsaved_changes_policy=discard[0])
+            else:
+                subsystem.load_level(m)
             loaded = m
         out[level] = t.build(level)
     if 'Awakening' in sys.argv[1:]:

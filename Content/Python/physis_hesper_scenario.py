@@ -28,6 +28,8 @@ import types
 
 import unreal
 
+import physis_story_rays
+
 import physis_hesper_lore as lore
 import physis_hesper_plan as plan
 import physis_hesper_tools as T
@@ -212,7 +214,7 @@ def choir_wall(p):
         if k % 4 == 2:
             p.light('Choir Wall Light %d' % k, (px - 500.0, py, ground + 700.0), UNISON, 4000, 2200, 'Choir Wall', ('HesperScar',))
     x, y = cm(plan.wall_x(30.0), 30.0)
-    p.scan('Story', 'The Concord', next(r[2] for r in lore.HESPER_SCANS if r[1] == 'The Concord'), (x - 1200.0, y + 1600.0, None), True, 'Choir Wall')
+    p.scan('Story', 'The Vigil\'s Inscription', next(r[2] for r in lore.HESPER_SCANS if r[1] == 'The Vigil\'s Inscription'), (x - 1200.0, y + 1600.0, None), True, 'Choir Wall')
 
 
 def market(p):
@@ -459,6 +461,11 @@ def life(p):
 
 # ---------------------------------------------------------------- people
 
+# Keys an earlier level's people already use: BP_NPC remembers a greeting as heard by ',met_<Key>,', and her flags travel with her, so
+# these rows keep their own token (BP_NPC.MetKey; Tools/blueprint_logic/met_keys.py, 2026-11-29).
+MET_KEYS = {'AeonDone': 'AeonDoneHesper'}
+
+
 def person(p, row):
     key, speaker, mesh, voice, kind, (x, y), yaw = row[:7]
     show, hide, greeting, topics, give, quest, reward = row[7:]
@@ -468,7 +475,7 @@ def person(p, row):
         starts.append(first)
         first += len(answer)
     px, py = cm(x, y)
-    npc = p.spawn('BP_NPC', 'Person ' + key, (px, py, p.g.at(px, py)), None, 'People', Speaker=speaker, Key=key,
+    npc = p.spawn('BP_NPC', 'Person ' + key, (px, py, p.g.at(px, py)), None, 'People', Speaker=speaker, Key=key, MetKey=MET_KEYS.get(key, ''),
                   Pages='|'.join(wrap(page) for page in pages), Asks='|'.join(label for label, _ in topics), Starts='|'.join(str(s) for s in starts),
                   Greet=len(greeting), Show=show, Hide=hide, Give=give, Quest=quest, RewardDivinity=float(reward.get('divinity', 0.0)),
                   RewardHeal=bool(reward.get('heal', False)), Note=reward.get('note', ''), Face=kind == 'firstone', Bob=0.0)
@@ -504,7 +511,7 @@ def people(p):
 
 # ---------------------------------------------------------------- passes
 
-ATTACHED = ('Tavor\'s Fork', 'Anwe\'s Flute', 'The Concord\'s Heart', 'The Dissenter\'s Blade', 'Dusk Cache', 'Tuning Pylon', 'The Concord')
+ATTACHED = ('Tavor\'s Fork', 'Anwe\'s Flute', 'The Concord\'s Heart', 'The Dissenter\'s Blade', 'Dusk Cache', 'Tuning Pylon', 'The Vigil\'s Inscription')
 
 
 def scans(p):
@@ -601,6 +608,7 @@ def place(ground, save=True):
     voices(p)
     tutorials(p)
     rays = base.divinity_rays(p)
+    story_rays = physis_story_rays.place(LEVEL)  # the main story's green rays (physis_story_rays.py)
     sounds = sound_scape(p)
     regraded = regrade_all()
     arrival_off()

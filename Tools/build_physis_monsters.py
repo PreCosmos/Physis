@@ -1,15 +1,25 @@
 """The elemental monsters' generated models (Art/Monsters/Models/<Name>.glb, from Tools/image_to_3d.py) made into game
-animals: reduced, set on a skeleton, skinned, animated, and written as
+animals: reduced, set on a skeleton, skinned, and written as
 
   Art/Meshes/Monsters/SM_MN_<Name>.fbx                 a light static copy (the enemy's collision and bounds)
   Art/Meshes/Monsters/Rigged/SK_MN_<Name>.fbx          the mesh on its skeleton
-  Art/Meshes/Monsters/Rigged/A_MN_<Name>_Swim.fbx      its walk, a loop (the enemy blueprint calls every gait Swim)
-  Art/Meshes/Monsters/Rigged/A_MN_<Name>_Strike.fbx    its attack, 1.3 s
   Art/Meshes/Monsters/T_MN_<Name>_D.png (and _ORM)     the model's own textures
 
 Run:
   LD_LIBRARY_PATH=Saved/AudioTools/libplacebo387 blender -b --python-exit-code 1 --python Tools/build_physis_monsters.py -- [Name ...] [--preview DIR]
-then physis_monster_models.import_all() in the editor (Content/Python).
+then Tools/build_physis_monster_moves.py, which writes every clip (A_MN_<Name>_*.fbx, the walk Swim and the attack
+Strike among them) on this skeleton and must be run again whenever a model or a skeleton changes here, then
+physis_monster_models.import_all() in the editor (Content/Python). The walk and strike functions below are plain
+turned bones with nothing holding the feet: the moves script takes the body's part of each walk from them, and
+--preview uses them to show how the skin follows the bones. They are no longer written as clips.
+
+Fixed 2026-11-28: every SK_MN file written before that day had its joints a hundred times too near the middle
+(within 4 cm of it, in a mesh 3 to 4 m long) and its skin solved against those joints, so a bone turned a slab of
+the body about the middle, not a limb about its joint. The cause: the scene was set to centimetres (unit scale 0.01)
+before the model was brought in, and Blender's glTF importer multiplies a model by 1 / unit scale. The model came in
+100 long, not 1; `size` was right for the mesh but a hundred times too small for joints entered in the model's own
+units. The model is now brought in before the scene's unit is set (see build). The files of before are in
+Saved/Creatures/backup.
 
 A generated model is one welded surface with no parts, so the skeleton is laid in by hand: each MONSTERS entry gives the
 joints, measured on the model (Blender units as generated, about 1 long), in the axes the game uses: x forward, y left,
@@ -115,7 +125,7 @@ def lion_paint(p):
 # stay for the first model (Art/Monsters/Models/PyreLion_before.glb). Its head is turned to its right, its hind legs
 # stand one ahead of the other, and its body lies 0.04 to the left of the model's middle.
 LION = {
-    'model': 'PyreLion', 'turn': 90.0, 'length_cm': 300.0, 'middle': 0.04,
+    'model': 'PyreLion', 'turn': 90.0, 'length_cm': 300.0,
     'bones': [
         ('Root', None, (0, 0, 0), (0.06, 0, 0)),
         ('Pelvis', 'Root', (-0.30, 0.04, 0.13), (-0.12, 0.04, 0.17)), ('Spine', 'Pelvis', (-0.12, 0.04, 0.17), (0.08, 0.04, 0.17)), ('Chest', 'Spine', (0.08, 0.04, 0.17), (0.20, 0.04, 0.16)),
@@ -158,7 +168,7 @@ def drake_strike(t):
 
 
 DRAKE = {
-    'model': 'StormDrake', 'turn': 11.6, 'length_cm': 430.0, 'faces': 90000, 'middle': 0.02,
+    'model': 'StormDrake', 'turn': 11.6, 'length_cm': 430.0, 'faces': 90000,
     'bones': [
         ('Root', None, (0, 0, 0), (0.06, 0, 0)),
         ('Pelvis', 'Root', (-0.06, 0.02, -0.07), (0.07, 0.02, -0.02)), ('Spine', 'Pelvis', (0.07, 0.02, -0.02), (0.16, 0.03, 0.08)), ('Chest', 'Spine', (0.16, 0.03, 0.08), (0.17, 0.03, 0.20)),
@@ -338,14 +348,16 @@ def seraph_strike(t):
 
 
 SERAPH = {
-    'model': 'Seraph', 'turn': 90.0, 'length_cm': 340.0,
+    'model': 'Seraph', 'turn': 90.0, 'length_cm': 340.0, 'roots': {'WingL1': 0.3, 'WingR1': 0.3, 'Arm': 0.2},
     'bones': [
         ('Root', None, (0, 0, 0), (0.06, 0, 0)),
         ('Hips', 'Root', (0, 0, -0.15), (0, 0, 0.05)), ('Chest', 'Hips', (0, 0, 0.05), (0, 0, 0.22)), ('Head', 'Chest', (0, 0, 0.24), (0, 0, 0.38)),
         ('Robe', 'Hips', (0, 0, -0.15), (0, 0, -0.46)),
     ] + [row for side, k in (('L', 1), ('R', -1)) for row in (
         ('Wing%s1' % side, 'Chest', (-0.02, 0.06 * k, 0.20), (-0.02, 0.28 * k, 0.28)), ('Wing%s2' % side, 'Wing%s1' % side, (-0.02, 0.28 * k, 0.28), (-0.02, 0.50 * k, 0.33)),
-        ('Arm%s' % side, 'Chest', (0.0, 0.07 * k, 0.20), (0.02, 0.12 * k, 0.0)))],
+        # an arm's bone runs to its hand, out and forward of the hips: laid straight down (until 2026-11-28) it lay
+        # inside the body, which went with it when the arm was raised
+        ('Arm%s' % side, 'Chest', (0.0, 0.07 * k, 0.20), (0.12, 0.26 * k, 0.07)))],
     'anims': {'Swim': (2.4, seraph_glide), 'Strike': (1.3, seraph_strike)},
 }
 
@@ -479,17 +491,21 @@ def add_eyes(ob, world, spec):
     return len(made)
 
 
-def build(name, preview=None):
+def build(name, preview=None, rig_only=False):
+    """rig_only (Tools/build_physis_monster_moves.py): stop once the mesh hangs on its skeleton and return
+    (scene, armature, mesh); nothing is written, not the textures either."""
     spec = MONSTERS[name]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.unit_settings.system = 'METRIC'
-    scene.unit_settings.scale_length = 0.01
+    # The model first, the scene's centimetres after it: the importer multiplies a model by 1 / scale_length, and the
+    # joints are entered in the model's own units (the docstring, 2026-11-28).
     bpy.ops.import_scene.gltf(filepath=str(MODELS / (spec['model'] + '.glb')))
+    scene.unit_settings.scale_length = 0.01
     ob = next(o for o in scene.objects if o.type == 'MESH')
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'Rigged').mkdir(exist_ok=True)
-    report = {'textures': textures(ob, name)}
+    report = {'textures': {} if rig_only else textures(ob, name)}
 
     world = ob.matrix_world.copy()
     ob.parent = None
@@ -497,6 +513,7 @@ def build(name, preview=None):
         bpy.data.objects.remove(other)
     points = np.array([world @ v.co for v in ob.data.vertices])
     lo, hi = points.min(0), points.max(0)
+    assert 0.5 < float((hi - lo).max()) < 2.0, 'the model came in %.1f long, not about 1: its joints would not fit it' % float((hi - lo).max())
     size = spec['length_cm'] / float((hi - lo).max())
     # into the game's axes, the middle of the box at the origin, in centimetres
     place = Matrix.Scale(size, 4) @ Matrix.Rotation(math.radians(spec['turn']), 4, 'Z') @ Matrix.Translation(-Vector((lo + hi) / 2)) @ world
@@ -558,12 +575,15 @@ def build(name, preview=None):
     heads = np.array([row[2] for row in deform]) * size
     tails = np.array([row[3] for row in deform]) * size
     axis = tails - heads
-    along = np.clip(((points[:, None, :] - heads[None]) * axis[None]).sum(2) / (axis * axis).sum(1)[None], 0.0, 1.0)
+    # spec 'roots': {bone name's beginning: part}. That part of such a bone, from its head, lies inside the body and
+    # holds no skin of its own: a wing's bone begins in the back, and by distance alone the back and the chest went
+    # with the wing (2026-11-28).
+    inside = np.array([next((part for start, part in spec.get('roots', {}).items() if row[0].startswith(start)), 0.0) for row in deform])
+    along = np.clip(((points[:, None, :] - heads[None]) * axis[None]).sum(2) / (axis * axis).sum(1)[None], inside[None], 1.0)
     distance = np.linalg.norm(points[:, None, :] - (heads[None] + along[:, :, None] * axis[None]), axis=2)
     # Distance is measured along the surface where it can be: a bone owns the largest connected patch of the vertices
     # nearest to it, and its distance to any other vertex is the way there over the mesh's edges. So a hand resting
-    # by a knee, or one thigh against the other, takes nothing from the wrong bone. A loose piece no patch reaches
-    # (a strand of mane) keeps the straight distance.
+    # by a knee, or one thigh against the other, takes nothing from the wrong bone.
     edges = np.array([e.vertices[:] for e in weld.data.edges])
     lengths = np.linalg.norm(points[edges[:, 0]] - points[edges[:, 1]], axis=1)
     around = [[] for _ in range(len(points))]
@@ -599,16 +619,37 @@ def build(name, preview=None):
                 if d + step < cost[n]:
                     cost[n] = d + step
                     heapq.heappush(heap, (d + step, n))
-    loose = np.isinf(over).all(1)
-    over[loose] = distance[loose]
-    report['loose_vertices'] = int(loose.sum())
+    report['loose_vertices'] = int(np.isinf(over).all(1).sum())
+    # But the way over the surface counts for no more than three times the straight distance. A generated mesh is
+    # shells that touch without being joined (a foot's toes, joined to the body only where a hand rests on them): the
+    # way from the foot's own bone to such a shell is a long way round, and until 2026-11-28 the toes went with the
+    # hand. Three times still leaves a thigh, or a hand by a knee, to its own bone; and a loose piece that no patch
+    # reaches (a strand of mane) is held by straight distance alone.
+    over = np.minimum(over, 3.0 * distance)
     weights = 1.0 / (over / spec['length_cm'] + 0.004) ** 4
-    # a leg takes no skin from the other side of the body (the thighs touch, and distance alone cannot tell them apart)
-    middle = spec.get('middle', 0.0) * size
+    # A leg takes no skin that lies nearer, over the surface, to the other leg of its pair: the thighs touch, and a
+    # straight distance cannot tell them apart. (Until 2026-11-28 the rule was a line down the body's middle, spec
+    # 'middle'; the lion's forefeet stand off that line, and the inner toes of one paw went with the other leg.)
+    legs = {}
     for k, row in enumerate(deform):
         if row[0].startswith(('Front', 'Hind', 'Leg')):
-            left = (row[2][1] + row[3][1]) / 2 > spec.get('middle', 0.0)
-            weights[(points[:, 1] < middle) if left else (points[:, 1] > middle), k] = 0.0
+            legs.setdefault(row[0].split('_')[0], []).append(k)
+    for leg, mine in legs.items():
+        other = legs.get(leg[:-1] + {'L': 'R', 'R': 'L'}[leg[-1]])
+        if other:
+            weights[np.ix_(over[:, other].min(1) < over[:, mine].min(1), mine)] = 0.0
+    # Nor does a leg's upper or lower bone hold skin far from its line: the brisket and the belly beside a leg are the
+    # trunk's, though the leg's bone is the nearest bone to them (the trunk's bones lie under the back). Far is counted
+    # in the leg's own shins: a full hold up to 1.6 times the usual distance of the shin's skin from its bone, none
+    # beyond 3 times. A foot keeps all it has: its toes and claws reach far past its bone.
+    for leg, mine in legs.items():
+        shin = next(k for k in mine if deform[k][0].endswith('_Lower'))
+        thick = float(np.median(distance[nearest == shin, shin])) if (nearest == shin).any() else 0.0
+        limbs = [k for k in mine if not deform[k][0].endswith('_Foot')]
+        if thick > 0.0:
+            hold = np.clip((3.0 * thick - distance[:, limbs]) / (1.4 * thick), 0.0, 1.0)
+            weights[:, limbs] *= hold * hold * (3 - 2 * hold)
+            report.setdefault('shin_cm', {})[leg] = round(thick, 1)
     weights /= weights.sum(1, keepdims=True)
     count = np.bincount(edges.ravel(), minlength=len(points)).astype(np.float64)[:, None]
     for _ in range(6):
@@ -616,6 +657,17 @@ def build(name, preview=None):
         np.add.at(spread, edges[:, 0], weights[edges[:, 1]])
         np.add.at(spread, edges[:, 1], weights[edges[:, 0]])
         weights = np.where(count > 0, 0.5 * weights + 0.5 * spread / np.maximum(count, 1), weights)
+    # A foot's sole is the foot's alone. The skin that stands on the ground has to stand still when the shin leans
+    # over it, and the relaxing above gives the shin a share of it, which carried the sole's rim into the ground. The
+    # lower half of what lies under the ankle (or under 6 % of the body's length, if the ankle is higher than that)
+    # is the foot bone's wholly, and the shin's share comes in over the upper half (2026-11-28).
+    for k, row in enumerate(deform):
+        if row[0].endswith('_Foot') and (weights[:, k] > 0.5).any():
+            sole = points[weights[:, k] > 0.5, 2].min()
+            ankle = float(np.clip(heads[k][2] - sole, spec['length_cm'] * 0.02, spec['length_cm'] * 0.06))
+            hold = np.clip((ankle - (points[:, 2] - sole)) / (0.5 * ankle), 0.0, 1.0) * (weights[:, k] > 0.25)
+            weights *= (1 - hold)[:, None]
+            weights[:, k] += hold
     keep = np.argsort(-weights, axis=1)[:, :4]
     kept = np.take_along_axis(weights, keep, axis=1)
     kept[kept < 0.02] = 0.0
@@ -641,46 +693,27 @@ def build(name, preview=None):
     modifier = ob.modifiers.new('Armature', 'ARMATURE')
     modifier.object = arm
     ob.parent = arm
+    if rig_only:
+        return scene, arm, ob
 
-    select(arm, ob)
-    bpy.ops.export_scene.fbx(filepath=str(OUT / 'Rigged' / ('SK_MN_%s.fbx' % name)), object_types={'ARMATURE', 'MESH'}, bake_anim=False, **FBX)
-
-    rest = {bone.name: bone.matrix_local.to_3x3() for bone in armature.bones}
-    scene.render.fps = FPS
-    for bone in arm.pose.bones:
-        bone.rotation_mode = 'QUATERNION'
-
-    def set_pose(pose, frame=None):
-        for bone in arm.pose.bones:
-            if bone.name == 'Root':
-                continue
-            b = rest[bone.name]
-            turn = pose.get(bone.name)
-            q = (Matrix.Identity(3) if turn is None else b.transposed() @ rotation(turn) @ b).to_quaternion()
-            if frame and bone.rotation_quaternion.dot(q) < 0:
-                q.negate()
-            bone.rotation_quaternion = q
-            if frame is not None:
-                bone.keyframe_insert('rotation_quaternion', frame=frame)
+    write_skeleton(arm, ob, name)
 
     if preview:
+        rest = {bone.name: bone.matrix_local.to_3x3() for bone in armature.bones}
+        for bone in arm.pose.bones:
+            bone.rotation_mode = 'QUATERNION'
+
+        def set_pose(pose):
+            for bone in arm.pose.bones:
+                if bone.name == 'Root':
+                    continue
+                b = rest[bone.name]
+                turn = pose.get(bone.name)
+                bone.rotation_quaternion = (Matrix.Identity(3) if turn is None else b.transposed() @ rotation(turn) @ b).to_quaternion()
+
         shots(scene, arm, spec, name, set_pose, Path(preview))
-    report['anims'] = {}
-    for anim_name, (seconds, pose) in spec['anims'].items():
-        frames = int(round(seconds * FPS))
-        arm.animation_data_clear()
-        arm.animation_data_create()
-        arm.animation_data.action = bpy.data.actions.new(anim_name)
-        for frame in range(frames + 1):
-            set_pose(pose(frame / FPS), frame)
-        scene.frame_start, scene.frame_end = 0, frames
-        select(arm)
-        bpy.ops.export_scene.fbx(filepath=str(OUT / 'Rigged' / ('A_MN_%s_%s.fbx' % (name, anim_name))), object_types={'ARMATURE'}, bake_anim=True,
-                                 bake_anim_use_all_bones=True, bake_anim_use_nla_strips=False, bake_anim_use_all_actions=False,
-                                 bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.0, bake_anim_step=1.0, **FBX)
-        report['anims'][anim_name] = frames
-    arm.animation_data_clear()
-    set_pose({})
+        set_pose({})
+    # no clips here: Tools/build_physis_monster_moves.py writes them all, on the skeleton just written
 
     # the light static copy: no skeleton, a tenth of the faces
     ob.modifiers.remove(ob.modifiers['Armature'])
@@ -699,8 +732,15 @@ def build(name, preview=None):
     return report
 
 
+def write_skeleton(arm, ob, name, folder=None):
+    """SK_MN_<Name>.fbx: the mesh on its skeleton, as it stands when build has hung it there."""
+    select(arm, ob)
+    bpy.ops.export_scene.fbx(filepath=str((folder or OUT / 'Rigged') / ('SK_MN_%s.fbx' % name)), object_types={'ARMATURE', 'MESH'}, bake_anim=False, **FBX)
+
+
 def shots(scene, arm, spec, name, set_pose, folder):
-    """Side and three-quarter pictures of the rest pose, four moments of the walk and three of the attack."""
+    """Side and three-quarter pictures of the rest pose, four moments of the plain walk and three of the plain strike
+    (turned bones only: the clips the game plays are Tools/build_physis_monster_moves.py's)."""
     folder.mkdir(parents=True, exist_ok=True)
     scene.render.engine = 'BLENDER_WORKBENCH'
     scene.display.shading.light = 'STUDIO'

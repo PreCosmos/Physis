@@ -307,7 +307,8 @@ NEW_BLUEPRINTS = ('BP_Unison', 'BP_Dissonance', 'BP_HesperDirector', 'BP_HesperC
 
 
 def dissonance_input():
-    """IA_Dissonance on C, and on the pad's D-pad up held 0.45 s (a tap still switches weapons)."""
+    """IA_Dissonance on C. A pad uses it through LB with Dissonance selected (Tools/blueprint_logic/pad_abilities.py);
+    its D-pad up hold was removed 2026-11-20."""
     imc = unreal.load_asset('/Game/Input/IMC_Default')
     path = game.ACTIONS + '/IA_Dissonance'
     action = unreal.load_asset(path) if library.does_asset_exist(path) else \
@@ -316,7 +317,7 @@ def dissonance_input():
     mappings = imc.get_editor_property('default_key_mappings').get_editor_property('mappings')
     existing = {(m.action.get_name() if m.action else None, game.key_name(m.key)) for m in mappings}
     added = []
-    for key, hold in (('C', False), ('Gamepad_DPad_Up', True)):
+    for key, hold in (('C', False),):   # on a pad she uses LB with it selected (Tools/blueprint_logic/pad_abilities.py)
         if ('IA_Dissonance', key) in existing:
             continue
         bound = unreal.Key()

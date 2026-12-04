@@ -27,6 +27,8 @@ import random
 
 import unreal
 
+import physis_story_rays
+
 import physis_halcyon_lore as lore
 import physis_halcyon_plan as plan
 import physis_gameplay_tools as game
@@ -507,6 +509,11 @@ def life(p):
 
 # ---------------------------------------------------------------- people
 
+# Keys an earlier level's people already use: BP_NPC remembers a greeting as heard by ',met_<Key>,', and her flags travel with her, so
+# these rows keep their own token (BP_NPC.MetKey; Tools/blueprint_logic/met_keys.py, 2026-11-29).
+MET_KEYS = {'KairosDone': 'KairosDoneHalcyon'}
+
+
 def person(p, row):
     key, speaker, mesh, voice, kind, (x, y), yaw = row[:7]
     show, hide, greeting, topics, give, quest, reward = row[7:]
@@ -519,7 +526,7 @@ def person(p, row):
     z = p.g.at(px, py)
     if key == 'Marr':
         z = plan.ROCK_TOP * M
-    npc = p.spawn('BP_NPC', 'Person ' + key, (px, py, z), None, 'People', Speaker=speaker, Key=key,
+    npc = p.spawn('BP_NPC', 'Person ' + key, (px, py, z), None, 'People', Speaker=speaker, Key=key, MetKey=MET_KEYS.get(key, ''),
                   Pages='|'.join(wrap(page) for page in pages), Asks='|'.join(label for label, _ in topics), Starts='|'.join(str(s) for s in starts),
                   Greet=len(greeting), Show=show, Hide=hide, Give=give, Quest=quest, RewardDivinity=float(reward.get('divinity', 0.0)),
                   RewardHeal=bool(reward.get('heal', False)), Note=reward.get('note', ''), Face=kind in ('human', 'robot'), Bob=0.0)
@@ -656,6 +663,7 @@ def place(ground, save=True):
     voices(p)
     tutorials(p)
     rays = base.divinity_rays(p)
+    story_rays = physis_story_rays.place(LEVEL)  # the main story's green rays (physis_story_rays.py)
     sounds = sound_scape(p)
     arrival_off()
     raised = p.fit()

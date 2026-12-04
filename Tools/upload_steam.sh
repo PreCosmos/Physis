@@ -17,6 +17,10 @@ if [ ! -x "$STEAMCMD" ]; then
     mkdir -p "$HOME/steamcmd"
     curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C "$HOME/steamcmd"
 fi
+# A freshly opened terminal can answer its shell's startup queries late, and those answers (escape sequences such as
+# ESC[10;28R) land in this prompt's input: drop anything already typed, then keep only the name's own characters.
+python3 -c 'import sys, termios; termios.tcflush(sys.stdin.fileno(), termios.TCIFLUSH)' 2>/dev/null || true
 printf 'Steamworks account name: '
 read -r ACCOUNT
+ACCOUNT=$(printf '%s' "$ACCOUNT" | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g; s/\x1b[^a-zA-Z]*[a-zA-Z]//g' | tr -cd '[:alnum:]_.@+-')
 "$STEAMCMD" +login "$ACCOUNT" +run_app_build "$PWD/Tools/steam/app_build_4673680.vdf" +quit

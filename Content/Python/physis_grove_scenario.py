@@ -28,6 +28,8 @@ import math
 
 import unreal
 
+import physis_story_rays
+
 import physis_gameplay_tools as game
 import physis_grove_lore as lore
 import physis_grove_plan as plan
@@ -750,7 +752,7 @@ def canopy(p):
     edge = p.anchor('Relay Mesa', rx + ux * 1750.0, ry + uy * 1750.0, mesa, need=',resonance,', range_m=70.0, lift=220.0, folder='Relay')
     p.chain('Canopy', (fx, fy, p.floor(fx, fy) + 96), nodes + [edge])
     tx, ty, top = decks[1]
-    p.relic('Seed Canister 3', (tx - 420, ty + 150, top + 115), ',can3,', lore.MESSAGES['cans'], mesh='SM_GN_Canister', scale=1.0)
+    p.relic('Seed Canister 3', (tx - 420, ty + 150, top + 115), ',can3,', lore.MESSAGES['can'], mesh='SM_GN_Canister', scale=1.0)
     p.enemy(2, 'Platform Lancet', decks[2][0] + 430, decks[2][1] - 100, 0, decks[2][2])
     # The Relay: the mast on the mesa, the capacitor bank at its south edge, a relay at the plinth's foot and the
     # coupling off the edge of the mast's deck, 6 m up.
@@ -801,7 +803,7 @@ def rift(p):
                tags=('GroveBlight',))
     # The Forecourt's Still Point stands back from the gate (22 m from its guard), just inside the Rift's rim.
     fx, fy = cm(*plan.ring_point(plan.SOUTH_BEARING, plan.RIFT_IN - 8.0))
-    p.check('Forecourt', fx, fy, 'The gate of the Deeproot Array.')
+    p.check('Forecourt', fx, fy, 'The gate of the Deeproot Array. Give the grove its water and its light, then go in.')
     gate = plan.ring_point(plan.SOUTH_BEARING, plan.ARRAY_WALL + 9.0)
     for k, (level, dy) in enumerate(((4, -700.0), (4, 700.0), (1, -1300.0), (1, 1300.0))):
         gx, gy = gate[0] * M, gate[1] * M + dy
@@ -1216,6 +1218,7 @@ def place(ground, save=True):
     voices(p)
     tutorials(p)
     rays = divinity_rays(p)
+    story_rays = physis_story_rays.place(LEVEL)  # the main story's green rays (physis_story_rays.py)
     sounds = sound_scape(p)
     arrival_off()
     raised = p.fit()

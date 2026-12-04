@@ -1187,7 +1187,7 @@ def link_input():
     action = unreal.load_asset(path) if library.does_asset_exist(path) else \
         tools.create_asset('IA_Link', game.ACTIONS, unreal.InputAction, unreal.InputAction_Factory())
     game.save(action)
-    keys = ('G', 'Gamepad_LeftThumbstick')
+    keys = ('G',)   # on a pad she uses LB with it selected (Tools/blueprint_logic/pad_abilities.py)
     taken = sorted('%s=%s' % (a, k) for a, k in existing if k in keys and a != 'IA_Link')
     for key in keys:
         if ('IA_Link', key) not in existing:

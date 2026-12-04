@@ -393,7 +393,7 @@ def weave_input():
     action = unreal.load_asset(path) if library.does_asset_exist(path) else \
         tools.create_asset('IA_Reweave', game.ACTIONS, unreal.InputAction, unreal.InputAction_Factory())
     game.save(action)
-    keys = ('B', 'Gamepad_RightThumbstick')
+    keys = ('B',)   # on a pad she uses LB with it selected (Tools/blueprint_logic/pad_abilities.py)
     wrong = unreal.Key()
     wrong.set_editor_property('key_name', 'V')     # V is Settle's: an earlier version of this bound Reweave to it too
     if ('IA_Reweave', 'V') in existing:

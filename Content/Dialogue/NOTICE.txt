@@ -1,0 +1,24 @@
+Third-party software and models used for spoken conversations in Physis. All of it runs on the player's machine.
+
+llama.cpp (llama-server and its libraries, bin/<platform>/llama)
+  https://github.com/ggml-org/llama.cpp   MIT licence, see bin/Linux/llama/LICENSE. Build b12728.
+  The Windows build also carries LLVM's OpenMP runtime (libomp.dll), see bin/Win64/llama/LICENSE-LLVM-OpenMP.
+
+sherpa-onnx (bin/<platform>/sherpa/*sherpa-onnx-c-api*)
+  https://github.com/k2-fsa/sherpa-onnx   Apache License 2.0. Version 2.0.3.
+
+ONNX Runtime (bin/<platform>/sherpa/*onnxruntime*)
+  https://github.com/microsoft/onnxruntime   MIT licence. As shipped with sherpa-onnx 2.0.3.
+
+Kokoro v1.0, text to speech (models/kokoro)
+  https://huggingface.co/hexgrad/Kokoro-82M   Apache License 2.0, see models/kokoro/LICENSE.
+  Packaged for sherpa-onnx as kokoro-multi-lang-v1_0.
+
+Gemma 4 E4B, language model (models/llm/gemma-4-E4B-it-Q4_K_M.gguf)
+  https://huggingface.co/google/gemma-4-E4B-it   Apache License 2.0 as stated on its model card (read 2026-11-25).
+  GGUF conversion from https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF.
+
+NVIDIA Parakeet TDT 110M, English speech recognition (models/stt)
+  https://huggingface.co/nvidia/parakeet-tdt_ctc-110m   Packaged for sherpa-onnx as
+  sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8. Its licence (CC BY 4.0 at the time of writing, which
+  asks for this attribution) should be confirmed on the model card before release.

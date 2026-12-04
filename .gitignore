@@ -127,3 +127,10 @@ Art/
 *.otf
 *.ttf
 *.bin
+
+# Spoken conversations (2026-12-04): the language, speech and voice models and the engine binaries are downloaded
+# blobs (about 5.3 GB, one file over 4 GB); Tools/dialogue fetches them. people.json, the names files and NOTICE stay.
+Content/Dialogue/models/
+Content/Dialogue/bin/
+# The finale video (Tools/finale renders it).
+*.webm

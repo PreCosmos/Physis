@@ -15,6 +15,7 @@ else:
     out = {'loaded': les.load_level(%r)}
 open(%r, 'w').write(json.dumps(out))
 ''' % (sys.argv[1], str(res))
+res.unlink(missing_ok=True)     # or a call the editor refuses (it is busy with a slow task) would print the last call's answer
 c = UnrealMCP(900); c.initialize()
 r = c.call('call_tool', {'toolset_name': 'editor_toolset.toolsets.python_scripting.PythonScriptingTools', 'tool_name': 'execute_python', 'arguments': {'script': {'content': src, 'language': 'Python'}}})
-print(res.read_text())
+print(res.read_text() if res.exists() else json.dumps({'refused': 'the editor did not run the call (busy?): ' + str(r)[:200]}))

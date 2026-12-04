@@ -5,6 +5,7 @@ Metahumans or normal NPCs in General in Halcyon, hesper and Morrow? If not, impl
     Edda Holt               Morrow    until now Old Wen's
     Corin Vell              Morrow    until now Marek Duran's
     Warden Maren Holt       Morrow    until now Doctor Ama Okafor's
+    Superintendent Calder   Ardent    new with the level (2026-11-20): until then his rows at the console showed nothing
 
 Halcyon's Kairos and Petra are the Conclave's MetaHumans of the same people, and Hesper's people are First Ones, built
 figures by the author's rule for Arche (GAME_ROADMAP.md "Level 5", the First Ones' native form): neither changes.
@@ -18,7 +19,7 @@ or Blender's for their costumes), and every Conclave operation then takes their 
               earth:people_rig:<Key>, earth:people_textures:<Key>, earth:people_assemble:<Key>, then
               earth:people_import:<Key>, earth:people_post:<Key>, earth:bind:<Key> (the assembly leaves the hair
               unbound: see bind()), earth:people_verify:<Key>; last earth:wear, which shows each built look on the
-              people placed in L_Halcyon and L_Morrow. Runner: Saved/Earth/run/op.sh OP [OP...] (results in
+              people placed in L_Halcyon, L_Morrow and L_Ardent (earth:wear:L_Ardent does one level). Runner: Saved/Earth/run/op.sh OP [OP...] (results in
               Saved/Earth/run/<op>.json). Assemble each in a fresh editor: the 8 GB card ran out once when one
               session did several people's heavy steps.
     Blender:  Tools/build_earth_people.py -- <Key> [...] (their costumes on their guides, between people_guides and
@@ -43,6 +44,11 @@ Who they are. The levels' lore gives their parts, not their looks; these are Pro
          blue-grey eyes; dark hair going grey, tied low under the cap. As her Stilled figure wears them
          (SM_OP_Stilled7, Tools/morrow_meshes/figures.py): the Just's olive field greatcoat, long, with brass buttons,
          and an officer's peaked cap; a grey jumper under the coat, knee boots.
+  Calder the Kiln Works' superintendent, about sixty-one (his father built the Kiln fifty years ago, and he swam in
+         the lake as a boy): heavy, stooped, asleep in his chair at the console since the fleets went silent. Sun-darkened olive skin,
+         heavy lids over dark brown eyes, the mouth's corners down; grey stubble, grey hair thinning and uncombed. The
+         Works' grey: Kairos's long coat cut (its watch chain his father's) in dust-grey wool, an ivory shirt collar,
+         charcoal trousers, black boots.
 Edda and Maren share two face presets (Grace and Celeste, in different measure) so the daughter reads as her
 mother's.
 
@@ -56,7 +62,7 @@ drab of Maren's Stilled figure brought just inside the Conclave palette's green 
 """
 import physis_conclave_cast as cast
 
-KEYS = ('Marr', 'Edda', 'Corin', 'Maren')
+KEYS = ('Marr', 'Edda', 'Corin', 'Maren', 'Calder')
 # Linear RGBA, as palette.PALETTE: sRGB (.38, .41, .30), hue 76 degrees, so palette.family() reads it as green.
 EXTRA_PALETTE = {'OLIVE': (.119, .140, .073, 1.0)}
 COMMON = '/Game/MetaHumans/CommonGrove'
@@ -64,11 +70,13 @@ GROOMS = cast.GROOMS
 # The levels' people shown through each look: level, then (lore module, MH key) per person. A row of that lore whose
 # mesh is the key and whose kind is 'human' wears it.
 LEVELS = {'/Game/Levels/L_Halcyon': ('physis_halcyon_lore', ('Marr',)),
-          '/Game/Levels/L_Morrow': ('physis_morrow_lore', ('Edda', 'Corin', 'Maren'))}
+          '/Game/Levels/L_Morrow': ('physis_morrow_lore', ('Edda', 'Corin', 'Maren')),
+          '/Game/Levels/L_Ardent': ('physis_ardent_lore', ('Calder',))}
 # Actors each level must still hold before earth:wear saves it: a failed Blueprint write once took 'Halcyon Director'
 # out of L_Halcyon, and the next save lost it (the Halcyon session, 2026-11-18).
 REQUIRED = {'/Game/Levels/L_Halcyon': ('Halcyon Director', 'Awakening Director', 'Swim Director'),
-            '/Game/Levels/L_Morrow': ('Morrow Director', 'Awakening Director', 'Swim Director')}
+            '/Game/Levels/L_Morrow': ('Morrow Director', 'Awakening Director', 'Swim Director'),
+            '/Game/Levels/L_Ardent': ('Ardent Director', 'Awakening Director')}
 # Whose figure each stood in as until its own was built (what earth:wear replaces).
 STAND_INS = {'Marr': 'Rhea', 'Edda': 'Wen', 'Corin': 'Marek', 'Maren': 'Ama'}
 
@@ -207,6 +215,45 @@ EARTH = {
         ),
         'idle': (5.2, .94),
     },
+    'Calder': {
+        'name': 'Superintendent Calder', 'rows': ('Calder',), 'age': 61, 'pending': None,
+        'colouring': {'skin': 'olive, sun-darkened', 'eyes': 'dark brown', 'hair': 'grey, thinning; grey stubble'},
+        'quality': 'HIGH',
+        'face': {'presets': (('Jorge', .55), ('Victor', .45)), 'push': 1.0, 'head_scale': 1.0,
+                 # A heavy, tired face: jowls (fuller lower cheeks, a wider jaw), hooded lids, the brows low, the
+                 # mouth's corners down, the chin a little lower.
+                 'landmarks': ((2, (-.08, 0, 0)), (29, (.08, 0, 0)), (1, (-.06, 0, 0)), (28, (.06, 0, 0)), (20, (0, 0, -.06)),
+                               (44, (0, 0, -.06)), (25, (0, 0, -.04)), (78, (0, 0, -.04)), (48, (0, 0, -.05)), (32, (0, 0, -.05)),
+                               (62, (0, 0, -.04)))},
+        'body': {'height_cm': 178.0, 'masculine_feminine': .06, 'fat': .52, 'muscularity': .28, 'measurements': {}},
+        # Variant 151: native tone .56, wrinkles high, no stubble of its own (the stubble is his grooms'). The eyes'
+        # brightness is below Marr's: at .20 they read amber in the studio.
+        'skin': {'u': .60, 'v': .50, 'face_texture_index': 151, 'body_texture_index': 3, 'roughness': 1.10},
+        'freckles': None,
+        'accents': {'cheeks': {'redness': .35}},
+        'eyes': {'primary': (.86, .14), 'secondary': (.90, .08), 'pattern': 'IRIS005', 'set': {}},
+        'lashes': {'type': 'SHORT_SPARSE', 'melanin': .7, 'redness': .05, 'salt_and_pepper': .5},
+        'makeup': {},
+        'grooms': {
+            'Hair': (GROOMS + '/Hair/WI_Hair_S_RecedeMessy', {'Melanin': .55, 'Redness': .05, 'Whiteness': .8}),
+            'Beard': (GROOMS + '/Beards/WI_Beard_S_Stubble', {'Melanin': .5, 'Redness': .05, 'Whiteness': .85}),
+            'Mustache': (GROOMS + '/Mustaches/WI_Mustache_S_Stubble', {'Melanin': .5, 'Redness': .05, 'Whiteness': .85}),
+            'Eyebrows': (GROOMS + '/Eyebrows/WI_Eyebrows_L_Scraggly', {'Melanin': .6, 'Redness': .05, 'Whiteness': .7}),
+            'Peachfuzz': (GROOMS + '/Peachfuzz/WI_Peachfuzz_M_Thin', {'Melanin': .45, 'Redness': .05, 'Whiteness': .8}),
+        },
+        # Kairos's coat (a man's, modelled on Manny) in the Works' dust-grey: its charcoal drawn in ASH, the pocket
+        # square ivory; the gold buttons and watch chain kept.
+        'costume': (
+            {'piece': 'coat_skirt', 'port': 'SM_CP_G_CoatSkirtBlack', 'recolour': {'CHARCOAL': 'ASH'}, 'colours': ('ASH', 'GOLD')},
+            {'piece': 'coat', 'port': 'SM_CP_G_CoatBlack', 'recolour': {'CHARCOAL': 'ASH', 'WHITE_PURE': 'IVORY'},
+             'colours': ('ASH', 'GOLD', 'IVORY')},
+            {'piece': 'sleeves', 'make': 'sleeves', 'cut': 'wrist', 'colours': ('ASH', 'GOLD')},
+            {'piece': 'shirt', 'make': 'collar_cuffs', 'cut': 'shirt', 'colours': ('IVORY',)},
+            {'piece': 'trousers', 'make': 'trousers', 'cut': 'ankle', 'colours': ('CHARCOAL',)},
+            {'piece': 'boots', 'make': 'boots', 'cut': 'ankle', 'colours': ('BLACK',)},
+        ),
+        'idle': (2.3, .86),
+    },
 }
 
 # The Mannequin row the costume build measures each stand-in guide from and takes the ported garments' patterns from
@@ -220,6 +267,8 @@ ROWS = {
               'head': None, 'shape': None},
     'Maren': {'body': 'Quinn', 'scale': 1.0, 'skin': 'Porcelain', 'lower': 'SM_CP_G_CoatSkirtWhite', 'upper': 'SM_CP_G_CoatWhite',
               'head': 'SM_CP_G_FieldHat', 'shape': None},
+    'Calder': {'body': 'Manny', 'scale': 1.0, 'skin': 'Porcelain', 'lower': 'SM_CP_G_CoatSkirtBlack', 'upper': 'SM_CP_G_CoatBlack',
+               'head': None, 'shape': None},
 }
 
 
@@ -239,8 +288,8 @@ def look(key):
 def execute(operation):
     """earth:<people operation>:<Key>[:replace] runs the Conclave's operation of that name on one of Earth's people;
     earth:wear shows every built look in the levels."""
-    if operation == 'wear':
-        return wear()
+    if operation == 'wear' or operation.startswith('wear:'):
+        return wear(operation.split(':', 1)[1] if ':' in operation else None)
     if operation.startswith('bind:'):
         install()
         return bind(operation.split(':', 1)[1])
@@ -317,9 +366,9 @@ def bind(key):
     return report
 
 
-def wear():
-    """Shows each of Earth's built looks on its people in L_Halcyon and L_Morrow (BP_NPC's Look), and saves each level
-    it changed. A person whose look is not assembled yet keeps the stand-in. Refuses a level with unsaved changes, as
+def wear(only=None):
+    """Shows each of Earth's built looks on its people in L_Halcyon, L_Morrow and L_Ardent (BP_NPC's Look), and saves
+    each level it changed; only (a level's name, e.g. L_Ardent) does that one level. A person whose look is not assembled yet keeps the stand-in. Refuses a level with unsaved changes, as
     the scenarios do; the editor is left in the level it was in."""
     import importlib
     import unreal
@@ -332,6 +381,8 @@ def wear():
     start = world.get_path_name().split('.')[0] if world else None
     report = {}
     for level, (lore_name, keys) in LEVELS.items():
+        if only and level.rsplit('/', 1)[1] != only:
+            continue
         lore = importlib.import_module(lore_name)
         built = {key: unreal.load_asset(look(key)) for key in keys if unreal.EditorAssetLibrary.does_asset_exist(look(key))}
         if not built:
@@ -341,6 +392,10 @@ def wear():
         if not levels.load_level(level):
             raise RuntimeError('could not open ' + level)
         everyone = actors.get_all_level_actors()
+        # A look is a child actor: setting one where a row had none (Calder's, 2026-11-20) adds it to the level's
+        # actors, so the count that must not change is of the placed actors alone.
+        placed = lambda found: [actor for actor in found if actor.get_parent_actor() is None]
+        before = len(placed(everyone))
         labels = {actor.get_actor_label() for actor in everyone}
         lacking = [label for label in REQUIRED[level] if label not in labels]
         if lacking:
@@ -362,7 +417,7 @@ def wear():
             view.set_child_actor_class(built[rows[row]].generated_class())
             changed.append('%s: %s' % (row, built[rows[row]].get_name()))
         missing = sorted(set(rows) - {item.split(':')[0] for item in changed})
-        if len(actors.get_all_level_actors()) != len(everyone):
+        if len(placed(actors.get_all_level_actors())) != before:
             raise RuntimeError('%s: the actor count changed while its looks were set: not saved' % level)
         if changed:
             unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, False)

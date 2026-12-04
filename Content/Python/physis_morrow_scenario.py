@@ -31,6 +31,8 @@ import random
 
 import unreal
 
+import physis_story_rays
+
 import physis_morrow_lore as lore
 import physis_morrow_plan as plan
 import physis_morrow_tools as T
@@ -664,6 +666,7 @@ def place(ground, save=True):
     voices(p)
     tutorials(p)
     rays = base.divinity_rays(p)
+    story_rays = physis_story_rays.place(LEVEL)  # the main story's green rays (physis_story_rays.py)
     sounds = sound_scape(p)
     frosted = frost(p)
     arrival_off()

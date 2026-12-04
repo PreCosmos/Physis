@@ -85,6 +85,30 @@ namespace PhysisLoading
 		{
 			return TEXT("Arche");
 		}
+		if (Map == TEXT("L_Threshold"))
+		{
+			return TEXT("The Threshold");
+		}
+		if (Map == TEXT("L_Ardent"))
+		{
+			return TEXT("Ardent");
+		}
+		if (Map == TEXT("L_Aithra"))
+		{
+			return TEXT("Aithra");
+		}
+		if (Map == TEXT("L_Fallow"))
+		{
+			return TEXT("Fallow");
+		}
+		if (Map == TEXT("L_Eschatia"))
+		{
+			return TEXT("Eschatia");
+		}
+		if (Map == TEXT("L_Mneme"))
+		{
+			return TEXT("Mneme");
+		}
 		return FString();
 	}
 

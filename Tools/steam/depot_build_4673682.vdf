@@ -9,5 +9,7 @@
 		"Recursive" "1"
 	}
 	"FileExclusion" "*.pdb"
+	// vkd3d-proton writes its shader cache next to the exe when this build is tested under Proton: never ship it
+	"FileExclusion" "*vkd3d-proton.cache*"
 	"FileExclusion" "steam_appid.txt"
 }

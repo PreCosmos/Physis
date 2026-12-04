@@ -33,7 +33,7 @@ FAUNA = {
     'grove': [
         ('SM_AE_Blightfly', 4, 140, 3, 1, 220.0, ('Enemies', 'Blightfly', 'Level 1. An insect of the valley, grown large and strange in forty years of the Array\'s discharges. It swarms and bites. It is not the Hedge\'s, and it serves no one. Strike it and it scatters, to gather again somewhere quieter. Four health.')),
         ('SM_AE_Burlback', 18, 170, 1, 3, 300.0, ('Enemies', 'Burlback', 'Level 3. A grazer of the forest floor, in a shell like a burl of old wood. The blight shows violet in its seams. Light blows glance off the shell: strike heavy, Settle it, or link it to something softer. Eighteen health.')),
-        ('SM_AE_CanopyStalker', 26, 220, 0, 5, 350.0, ('Enemies', 'Canopy Stalker', 'Level 4. The valley\'s hunter, and the Array has left it little to hunt. It keeps to the trees and comes down for whatever moves. It rears before it bites: parry it, and strike while it recovers. Twenty-six health.')),
+        ('SM_AE_CanopyStalker', 26, 220, 0, 5, 350.0, ('Enemies', 'Canopy Stalker', 'Level 4. The valley\'s hunter, and the Array has left it little to hunt. It keeps to the trees and comes down for whatever moves. It rears before it bites: parry it, and strike while it recovers. Twenty-six health. Once you have learned to Settle, it is guarded. The ring beneath it shows which of your abilities opens it: use that one, then strike.')),
     ],
 }
 

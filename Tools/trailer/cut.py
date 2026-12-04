@@ -3,7 +3,8 @@
 
 Run with a Python that has Pillow, ffmpeg on PATH:  python3 Tools/trailer/cut.py [--draft]
 Reads Saved/Trailer/v2/frames/SEQ_T2_<Level>/<shot>.NNNN.jpeg and Tools/trailer/shots.py for the shot order and lengths.
-Writes Marketing/Trailer/Physis_Trailer_Five_Worlds_1080p.mp4 (H.264, AAC, 30 fps, 2.39:1 picture inside 16:9).
+Writes Marketing/Trailer/Physis_Trailer_Two_Minutes_1080p.mp4 (H.264, AAC, 30 fps, 2.39:1 picture inside 16:9) and the
+same sound mix as a .wav beside it.
 --draft writes Saved/Trailer/v2/draft.mp4 at 960x540, fast.
 """
 import pathlib
@@ -18,40 +19,62 @@ import shots
 
 DRAFT = '--draft' in sys.argv
 FRAMES = ROOT / 'Saved/Trailer/v2/frames'
-OUT = ROOT / ('Saved/Trailer/v2/draft.mp4' if DRAFT else 'Marketing/Trailer/Physis_Trailer_Five_Worlds_1080p.mp4')
+OUT = ROOT / ('Saved/Trailer/v2/draft.mp4' if DRAFT else 'Marketing/Trailer/Physis_Trailer_Two_Minutes_1080p.mp4')
 FONT = str(ROOT / 'Art/Fonts/P052-Roman.otf')
 AUDIO = ROOT / 'Art/Audio'
 W, H, FPS = 1920, 1080, 30
 BAR = round((H - W / 2.39) / 2)   # letterbox bars
 GOLD = (236, 200, 128)
-LEAD = 45        # black before the eye, under the first heartbeats
+LEAD = 36        # black before the eye, under the first heartbeats
 DIP = 9          # frames of fade to and from black where one level gives way to the next
 CARD_LINE = 'Born to end a war.'
 
-# Level order, the title shown over its first shot (the Center's comes up as the camera lifts off her), and how long.
-ORDER = (('Awakening', None), ('Center', None), ('Station', 'MERIDIAN STATION'), ('Conclave', 'THE CONCLAVE'), ('Grove', 'THE WOUNDED GROVE'),
-         ('Arche', 'ARCHE'))
-# Shots left out of this cut so that the levels end with the main theme's anthem (it runs 52 s).
-SKIP = {'c4_choir', 's4_hall', 's5_spine', 'n4_lake', 'n5_terraces', 'g4_falls'}
-ANTHEM_ON = 's3_approach'   # the shot the anthem lands on
+# The cut: level, the title shown over its first shot (the Center's comes up as the camera lifts off her), and its shots
+# in order, each with the number of frames used (None: all that were rendered). Two minutes: the main theme's anthem
+# (96 s into the track, 56 s long) lands on ANTHEM_ON, 64 s in.
+PLAN = (
+    ('Awakening', None, (('a1_eye', None), ('a1_gasp', None), ('a3_above', None), ('a5_rise', None), ('a6_reveal', None))),
+    ('Center', None, (('c1_rays', None), ('c2_ring', None), ('c5_temple', 90))),
+    ('Station', 'MERIDIAN STATION', (('s2_battle', None), ('s3_approach', None), ('s6_boss', None))),
+    ('Conclave', 'THE CONCLAVE', (('n1_well', None), ('n2_overhead', None), ('n3_patience', None))),
+    ('Grove', 'THE WOUNDED GROVE', (('g1_valley', None), ('g3_thorn', None), ('g5_heart', None))),
+    ('Arche', 'KATHODOS', (('r1_basin', None), ('r3_span', None), ('r6_lens', None))),
+    ('Halcyon', 'HALCYON', (('h1_harbour', None), ('h2_light', None))),
+    ('Hesper', 'HESPER', (('e1_market', None), ('e2_concord', None))),
+    ('Morrow', 'MORROW', (('m1_valley', None), ('m2_school', None), ('m3_edda', None))),
+    ('Asteria', 'ASTERIA', (('t1_galleries', None), ('t2_orrery', None))),
+    ('Threshold', 'THE THRESHOLD', (('x1_ear', None), ('x2_wreck', 60), ('x3_aeon', None), ('x4_table', None))),
+    ('Ardent', 'ARDENT', (('d1_field', None), ('d2_town', None))),
+    ('Aithra', 'AITHRA', (('i1_town', None), ('i2_colonnade', None))),
+)
+ORDER = tuple((level, title) for level, title, _ in PLAN)
+ANTHEM_ON = 'h1_harbour'   # the shot the anthem lands on
 # The system ffmpeg may be broken by a partial upgrade: a cached build is kept in Saved/Trailer/ffmpeg (see its bin/ffmpeg).
 LOCAL_FFMPEG = ROOT / 'Saved/Trailer/ffmpeg/bin/ffmpeg'
-FFMPEG = str(LOCAL_FFMPEG) if LOCAL_FFMPEG.exists() else 'ffmpeg'
+
+
+def working(binary):
+    try:
+        return subprocess.run([binary, '-version'], capture_output=True).returncode == 0
+    except OSError:
+        return False
+
+
+FFMPEG = 'ffmpeg' if working('ffmpeg') else str(LOCAL_FFMPEG)
 CENTER_TITLE = ('a6_reveal', 'THE CENTER OF THE UNIVERSE')
-TITLE_FRAMES = 84
+TITLE_FRAMES = 72
 
 
 def timeline():
     """[(kind, value, frames, level)] and the frame each level and shot starts at."""
     rows, at, starts = [('black', None, LEAD, None)], LEAD, {}
-    for level, _ in ORDER:
+    lengths = {shot['name']: shot['frames'] for level in shots.LEVELS.values() for shot in level['shots']}
+    for level, _, used in PLAN:
         starts[level] = at
-        for shot in shots.LEVELS[level]['shots']:
-            if shot['name'] in SKIP:
-                continue
-            starts[shot['name']] = at
-            rows.append(('shot', shot['name'], shot['frames'], level))
-            at += shot['frames']
+        for name, frames in used:
+            starts[name] = at
+            rows.append(('shot', name, frames or lengths[name], level))
+            at += frames or lengths[name]
     for kind, value, n in (('black', None, 12), ('card', CARD_LINE, 78), ('logo', None, 186)):
         starts[kind] = at
         rows.append((kind, value, n, None))
@@ -208,7 +231,13 @@ def main():
             print('frame', n, 'of', total, flush=True)
     encoder.stdin.close()
     encoder.wait()
-    print('wrote', OUT, round(seconds, 1), 's', 'starts', {k: round(v / FPS, 1) for k, v in starts.items() if k in ('a1_eye', 'Center', 'Station', ANTHEM_ON, 'Conclave', 'Grove', 'Arche', 'card', 'logo')})
+    # The same mix, uncompressed, beside the video (48 kHz, 16-bit stereo: plain PCM, which every tool reads as two channels;
+    # a 24-bit WAV needs the extensible header, and one tool the author used showed that as mono).
+    sound = OUT.with_suffix('.wav')
+    subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo'] + inputs +
+                   ['-filter_complex', graph, '-map', '[mix]', '-t', '%.3f' % seconds, '-c:a', 'pcm_s16le', '-ar', '48000', '-map_metadata', '-1', '-fflags', '+bitexact', str(sound)], check=True)
+    print('wrote', sound)
+    print('wrote', OUT, round(seconds, 1), 's', 'starts', {k: round(v / FPS, 1) for k, v in starts.items() if k in [l for l, _ in ORDER] + [ANTHEM_ON, 'card', 'logo']})
 
 
 main()

@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 ENGINE="$HOME/UnrealEngine/Linux_Unreal_Engine_5.9.0_preview-1"
 "$ENGINE/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun \
     -project="$PWD/Physis.uproject" -platform=Linux -clientconfig=Shipping \
-    -cook -map=/Game/Levels/L_MainMenu+/Game/Levels/L_BattleStation+/Game/Levels/L_CenterOfTheUniverse+/Game/Levels/L_Conclave+/Game/Levels/L_Grove+/Game/Levels/L_Arche+/Game/Levels/L_Halcyon+/Game/Levels/L_Hesper+/Game/Levels/L_Morrow+/Game/Levels/L_Asteria+/Game/Levels/L_Threshold+/Game/Levels/L_Ardent+/Game/Levels/L_Aithra+/Game/Levels/L_Fallow+/Game/Levels/L_Eschatia+/Game/Levels/L_Mneme -build -stage -pak -iostore -package -archive -archivedirectory="$PWD/Build" \
+    -cook -map=/Game/Levels/L_MainMenu+/Game/Levels/L_BattleStation+/Game/Levels/L_CenterOfTheUniverse+/Game/Levels/L_Conclave+/Game/Levels/L_Grove+/Game/Levels/L_Arche+/Game/Levels/L_Halcyon+/Game/Levels/L_Hesper+/Game/Levels/L_Morrow+/Game/Levels/L_Asteria+/Game/Levels/L_Threshold+/Game/Levels/L_Ardent+/Game/Levels/L_Aithra+/Game/Levels/L_Fallow+/Game/Levels/L_Eschatia+/Game/Levels/L_Mneme+/Game/Levels/L_Finale -build -stage -pak -iostore -package -archive -archivedirectory="$PWD/Build" \
     -ubtargs="-NoUBA" -IgnoreCookErrors -nop4 -utf8output 2>&1 | tee "$PWD/Saved/package_linux.log"
 if grep -qE "to run UnrealEditor-Cmd, ExitCode=([2-9]|1[0-9]|-)|Cook stalled|=== Critical error: ===" "$PWD/Saved/package_linux.log"; then
     echo "COOK FAILED: the cook crashed or stalled, see Saved/package_linux.log" >&2

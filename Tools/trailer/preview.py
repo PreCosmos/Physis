@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""preview.py LEVEL [shot ...] [--at 0,.5,1]: scrubs the level's sequence in the editor and captures each shot's view at
-those points of the shot (default start, middle, end) into one sheet, Saved/Trailer/v2/scout/pv_LEVEL.jpg."""
+"""preview.py LEVEL [shot ...] [--at 0,.5,1] [--crop]: scrubs the level's sequence in the editor and captures each shot's view at
+those points of the shot (default start, middle, end) into one sheet (--crop: only the 2.39:1 picture area), Saved/Trailer/v2/scout/pv_LEVEL.jpg."""
 import sys, json, math, time, base64, subprocess, pathlib, importlib.util
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'Tools')); sys.path.insert(0, str(ROOT / 'Tools/trailer'))
@@ -11,6 +11,9 @@ args = sys.argv[1:]
 at = (0, .5, 1)
 if '--at' in args:
     i = args.index('--at'); at = tuple(float(v) for v in args[i + 1].split(',')); del args[i:i + 2]
+crop = '--crop' in args
+if crop:
+    args.remove('--crop')
 level, want = args[0], args[1:]
 c = UnrealMCP(300); c.initialize()
 text = lambda r: ''.join(p.get('text', '') for p in r.get('content', []))
@@ -36,6 +39,7 @@ def pose(shot, u):
             return mix(a[1], b[1]), mix(a[2], b[2]), ra + (rb - ra) * k
 
 
+py("import sys\nsys.path.insert(0, %r)\nimport importlib, trailer_ue as t\nimportlib.reload(t)\nt.reload(%r)" % (str(ROOT / 'Tools/trailer'), level))
 T = 'SceneCaptureToolset.SceneCaptureToolset'
 worlds = json.loads(text(c.call('call_tool', {'toolset_name': T, 'tool_name': 'ListWorlds', 'arguments': {}})))['returnValue']
 world = [x for x in worlds if x['worldType'] == 'Editor'][0]['world']
@@ -58,7 +62,7 @@ for shot in shots.LEVELS[level]['shots']:
             raw = OUT / ('_pv_%s_%d.png' % (shot['name'], frame))
             raw.write_bytes(base64.b64decode(img[0]['data']))
             tile = OUT / ('_pv_%s_%d.jpg' % (shot['name'], frame))
-            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(raw), '-vf', "scale=640:360,drawtext=text='%s %.2f':x=8:y=8:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.6" % (shot['name'], u), str(tile)])
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(raw), '-vf', ("crop=iw:ih*0.744:0:ih*0.128,scale=640:268," if crop else "scale=640:360,") + "drawtext=text='%s %.2f':x=8:y=8:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.6" % (shot['name'], u), str(tile)])
             raw.unlink(); tiles.append(tile)
     start += n
 cols = len(at)

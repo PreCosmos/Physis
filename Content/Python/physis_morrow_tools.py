@@ -476,7 +476,8 @@ NEW_BLUEPRINTS = ('BP_Stilled', 'BP_SitWith', 'BP_MorrowDirector', 'BP_MorrowCur
 
 
 def sit_input():
-    """IA_SitWith on H, and on the pad's D-pad left held 0.45 s (a tap is still Mend)."""
+    """IA_SitWith on H. A pad uses it through LB with Sit With selected (Tools/blueprint_logic/pad_abilities.py);
+    its D-pad left hold was removed 2026-11-20."""
     imc = unreal.load_asset('/Game/Input/IMC_Default')
     path = game.ACTIONS + '/IA_SitWith'
     action = unreal.load_asset(path) if library.does_asset_exist(path) else \
@@ -485,7 +486,7 @@ def sit_input():
     mappings = imc.get_editor_property('default_key_mappings').get_editor_property('mappings')
     existing = {(m.action.get_name() if m.action else None, game.key_name(m.key)) for m in mappings}
     added = []
-    for key, hold in (('H', False), ('Gamepad_DPad_Left', True)):
+    for key, hold in (('H', False),):   # on a pad she uses LB with it selected (Tools/blueprint_logic/pad_abilities.py)
         if ('IA_SitWith', key) in existing:
             continue
         bound = unreal.Key()
