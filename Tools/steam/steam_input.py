@@ -167,7 +167,7 @@ TYPES = (
 HEAD = ('version', 'revision', 'game', 'title', 'description', 'creator', 'controller_type', 'major_revision',
         'minor_revision', 'Timestamp', 'actions', 'action_layers', 'localization')
 # Positions, not labels: the same text serves Xbox, PlayStation and Nintendo pads.
-CONTROLS = ('Physis\'s own controls. Left stick: move; right stick: camera. Bottom face button: jump; right: parry or '
+CONTROLS = ('Physis\'s own controls. Left stick: move (click: run on or off); right stick: camera. Bottom face button: jump; right: parry or '
             'dodge; left: interact; top: Divinity Sense. Right bumper: light attack; right trigger: heavy attack. Left '
             'bumper: use the chosen ability; d-pad left and right: choose it; left trigger: scan. D-pad up: switch '
             'weapon; down: reload. Button left of centre: map; right of centre: pause.')

@@ -433,8 +433,9 @@ Steam Input code.
   left and right once there are two to choose from. The keyboard keeps its own key per ability (V Settle, Z Mend,
   X Light Step, G Resonance Link, B Reweave, T Trace Reading, C Dissonance, H Sit With). The abilities' old pad
   inputs are gone (LB Light Step, D-pad left Mend and the Sit With hold, D-pad right Settle, L3 Resonance Link, R3
-  Reweave, the D-pad down and up holds for Trace Reading and Dissonance), so L3 and R3 are free and the D-pad's up
-  and down are taps again: switch weapon, reload. Prompts write an ability's input as `<key> / |LB|` (Settle's
+  Reweave, the D-pad down and up holds for Trace Reading and Dissonance), so L3 and R3 are free (L3 is the run
+  toggle since 2026-12-06) and the D-pad's up and down are taps again: switch weapon, reload. Prompts write an
+  ability's input as `<key> / |LB|` (Settle's
   learned line adds how a pad chooses). The cycle is `ABILITIES` in `Tools/blueprint_logic/pad_abilities.py`
   (BP_Physis `AbilityPick`, `PhysisAbilityCheck`, `PhysisAbilityStep`, `PhysisAbilityUse`; HUD `DrawAbility`); a
   later ability joins it with a row there and a rerun of its `physis hud` parts.
@@ -628,7 +629,8 @@ The author could not find health or any puzzles in the Center. Four changes:
   up to three crystals and two health pickups. Drops last 3 minutes. A Static lock
   or prism always drops a crystal at Physis's feet. Station drones drop 60% of the
   time and the boss always. Every enemy drops while Physis has under 25 Divinity or
-  under 30% health, so she can always pay a required node or a Mend.
+  under 30% health, so she can always pay a required node or a Mend. (Since 2026-12-06 each of these items appears
+  half as often, rolled on its own; a Static lock or prism still always gives its crystal. See that date's section.)
 - **Still Points heal.** Standing in a Still Point restores her health to full
   ("The Still Point restores you"), but only while no enemy is within 25 m, so a
   fight cannot be won by standing in one.
@@ -3660,3 +3662,129 @@ open, or a place she must find, with nothing there to say how or where?
 - **Released** to Steam the same day (the author asked) as BuildID 27147760: both builds packaged from the same
   project state (Windows in WinBoat at 24 GB, then Linux); each depot changed only its game packages (Linux 109 MB,
   Windows 114 MB). The upload does not set it live; the author does.
+
+## Preview 2 on Windows, harder enemies, run mode, the water rule, the main quest by the rays (2026-12-06)
+
+The author: "This is a game I'm making that won't open in Unreal Engine 5.9 preview 2. Please read what the project
+is all about and fix that first. Then, make ALL enemies do 1.5 times more damage and reduce their chances to drop
+something by 50% for each item they drop. Also, make sure the current objective shown as the main quest follows the
+Green Ray indicators. Finally, add a run mode toggle to Physis that doubles her running speed with a key of your
+choosing on keyboard and L3 on controller. Make sure Physis cannot do ANYTHING else while in water apart from swim
+and jump."
+
+- **Opening in preview 2.** The editor (5.9.0-60738873, on Windows) refused the project because its C++ module
+  (`Source/Physis`) had no Windows build for that engine, and the rebuild it offers stopped before compiling
+  anything: UnrealBuildTool reads `SwarmInterface.Build.cs`, which wants the .NET Framework SDK ("Could not find
+  NetFxSDK install dir"), and this PC's Visual Studio Build Tools 2022 hold only the C++ workload.
+  `Tools/winboat/setup_vm.ps1` lists the Windows toolchain; the two components missing here are
+  `Microsoft.Net.Component.4.8.SDK` and `Microsoft.Net.Component.4.8.TargetingPack`.
+  - *At first.* The module was built once without them: `Engine\Build\BatchFiles\Build.bat PhysisEditor Win64
+    Development -Project=<Physis.uproject> -WaitMutex -NoHotReloadFromIDE`, with `UE_SDKS_ROOT` set for that one
+    process to a folder holding an empty `HostWin64\Win64\Windows Kits\NETFXSDK\4.6.2\Include\um\mscoree.h`. The file
+    is all the rule looks for, and the Physis module uses nothing of Swarm. The editor opened with that build.
+  - *The fix.* The same day the author allowed the install. The Visual Studio Installer added the two components
+    (`setup.exe modify --installPath <BuildTools 2022> --add Microsoft.Net.Component.4.8.SDK --add
+    Microsoft.Net.Component.4.8.TargetingPack --passive --norestart`; three packages, about 117 MB; the .NET 4.8
+    runtime is part of Windows already). UnrealBuildTool now finds `NETFXSDK\4.8` in the registry (it takes the
+    newest version there when 4.6.x is absent). The module was then built again without `UE_SDKS_ROOT` and without
+    UnrealBuildTool's cached makefile, so every module's rules were read again: its six sources and two generated
+    files compiled, `UnrealEditor-Physis.dll` linked (BuildId 60738873). The editor, run headless
+    (`UnrealEditor-Cmd` with `-run=PythonScript`), loaded that DLL, the module's six classes, `BP_Physis` and
+    `BP_PhysisHUD`, with no errors. No workaround is needed any more: a change under `Source/`, or a newer engine
+    build, builds as usual (with the editor closed, or by Live Coding).
+  - *With it.* `Config/DefaultEditorPerProjectUserSettings.ini`: preview 2 names the tool server's section
+    `[/Script/ModelContextProtocol.ModelContextProtocolSettings]` (it was `ModelContextProtocolEngine`), so the
+    server starts with the editor again. Its `describe_toolset` became `describe_toolsets` and `describe_tools`
+    (`Tools/UNREAL_CONNECTION.md` now shows those). `.mcp.json` still starts `python3`, which this Windows has not;
+    the engine's own Python runs the project's scripts (`Engine\Binaries\ThirdParty\Python3\Win64\python.exe`).
+  - *To know.* What was saved today (six Blueprints, `IA_Run`, `IMC_Default`) is in preview 2's format. If the Linux
+    engine is still preview 1, check that it opens them before building there; the files as they were are in the
+    backup below.
+- **Enemies hit harder.** Every hit of an enemy lands in `BP_Physis.PhysisHurt` (a melee, area or creature move
+  through `BP_TrainingDrone.DroneHit`, a bolt through `BP_EnemyBolt`). An unblocked one now takes 1.5 times
+  `HurtTaken`: 1.5 of her 10 health, less 15% for each defence augmentation as before. A burning hit's three ticks
+  (`PhysisBurn`) take 0.75 each instead of 0.5, and still never kill. Parry, block, dodge and the moment of safety
+  after a hit are as they were. The levels' own vents and plasma (`PhysisHazard`) are not enemies and are unchanged;
+  chill, shock, the throw, the drain and the light do no damage of their own.
+- **Drops.** Each item an enemy would have dropped now appears half as often, rolled on its own
+  (`BP_TrainingDrone.DroneDropOne`; the Battle Station's two pickups in `TakeHit`). With the numbers of 2026-11-09
+  (above, "Finding things in the Center"): a level 1 enemy leaves a crystal one time in four (it was one in two), a
+  level 5 leaves 2.7 pickups on average (5.4). The halving also covers a boss's drops and the drops every enemy gave
+  while she was under 25 Divinity or 30% health: that net is now a crystal from every second kill on average. A
+  Static lock or prism is a puzzle's object, not an enemy, and still always gives its crystal.
+- **Run mode.** Left Ctrl, or a click of the left stick (L3), turns run mode on or off ("Run mode on", "Run mode
+  off"). On, she moves at 1500 cm/s on the ground instead of 750 (390 while locked on, as before; swimming keeps its
+  own speed), and her body's animation runs up to 1.6 times faster, so the feet keep up. The choice is kept with the
+  settings (`PhysisSettings.sav`): it survives a death, a level change and a session.
+  - *Pieces.* `/Game/Input/Actions/IA_Run` (new) in `IMC_Default`; `BP_Physis.PhysisRunToggle`, `RunMode`,
+    `PhysisPaceTick` (the animation's rate); `PhysisLockTick` sets the speed; `BP_PhysisSave` keeps it. The pause
+    menu's controls list has "Run on or off: Left Ctrl / L3". The 17 Steam Input configurations' description says
+    "Left stick: move (click: run on or off)" (`Tools/steam/steam_input.py`, `CONTROLS`); their bindings did not need
+    to change, since every template passes the stick's click on as the Xbox pad's.
+- **In the water.** While she swims, and in the air after a jump out of the water (`BP_Physis.Afloat`), she can move,
+  look, jump, choose on the ability wheel, pause, and read the map and the Logbook. Every other press (attacks, the
+  sidearm and its reload, block, parry and dodge, Interact, Divinity Sense and the visor, every ability, the run
+  toggle) does nothing but a note, "In the water she can only swim and jump", at most every four seconds. Entering
+  the water ends a block, a held shot's charge and the visor. Twenty input events of `BP_Physis` begin with the check
+  (`PhysisWetNote`).
+  - *What it means in the levels.* Six levels have water to swim in. In five of them Play was asked, for everything
+    used with a button near the water, whether she can stand within its reach without swimming (`tests/t_shore.py`:
+    yes for all) and where the water can be left on foot (`t_beach.py`); Morrow's reservoir is ice until its story
+    ends and holds nothing to use. Nothing on a main or side quest has to be done from the water:
+    - *The Center:* the three marsh lanterns, the Causeway Stone and the Settle Shrine are used from ground where she
+      wades (the deepest spot within reach of a lantern is 72 cm; all three were lit there with Interact, in order).
+    - *The Conclave:* the buoys' anchors are shot from the shore (each 10 to 13 m from one); the lake has ways out
+      all round, the island's included.
+    - *The Grove:* the roofs are linked from the quay (41 m to the Tank's anchor: linked in Play). Burr's pin, like
+      every relic, is taken by touch.
+    - *Arche:* both Cistern spans are rewoven from the pier and from the first span (standing ground within reach
+      of both; Reweave itself was not pressed there).
+    - *Halcyon:* the Quarter's catwalks are read from the shore, then from the catwalks themselves (all 18 walked to
+      the office stair, reading again on every fourth).
+  - *What is lost* is the way straight back up after a fall: no link from the Grove's lake to a roof, no reading or
+    reweaving from the water under a catwalk or a span. She swims to the shore and starts again (the Grove's nearest
+    way out is 21 m from the quay, the Cisterns' 3 m from the pier's end, the Quarter's beside the first catwalk).
+- **The main quest follows the green rays.** The HUD's MAIN QUEST panel and the pause menu's Main Quest page show the
+  line of every lit story ray (`BP_DivinityRay`, Kind 3, open and not done), in the story's order: what the panel
+  asks for is always where a green ray stands. Before, the panel showed `BP_Physis.Objective`, which any Still
+  Point, fight or conversation overwrites, so it could lag behind the rays or run ahead of them (the mismatches
+  noted under "Main story rays").
+  - *Lines.* `QUESTS` in `Content/Python/physis_story_rays.py` gives each of the 152 steps of `STEPS` its line, in
+    the game's own words (the lore's `QUEST_*` texts; in the Center its Still Points' and fights'). A step with
+    stages shows the stage she is at (the temple: return the stones and settle the stair's thorns, then reach the
+    Heartbloom, then take it). Steps "in any order" share a head line, the lore's sentence up to its colon, and
+    each ray still lit adds its place under it ("Relight the three Spine Pylons:", "- on the Terraces", "- in the
+    Foundry"). A ray the table does not know shows "Follow the green ray:" and its title.
+  - *The place's own words.* `Objective` is written and saved exactly as before. While a ray is lit, what it says (a
+    Still Point's hint, a fight's count, an encounter's next goal) is drawn under the main quest, smaller, unless it
+    is itself a main-quest line, and only until the lit rays change: a place's hint is spent once the story moves
+    on. With no story ray lit (the Battle Station, a level whose story is done) the panel shows `Objective` as it
+    always did.
+  - *Code.* `BP_Physis.PhysisStory` runs four times a second (a timer from `ReceiveBeginPlay`) and fills `StoryGoal`
+    and `StoryNote` from three arrays the script writes out of `QUESTS` (`StoryKeys`, `StoryTokens`, `StoryTexts`). A
+    row is found by the ray's `NeedToken` and `DoneToken`, so no level was touched. `BP_PhysisHUD.DrawObjective` draws
+    the note; `ReceiveDrawHUD` and `DrawPauseMenu` choose the goal. After any change to `STEPS` or `QUESTS`, run the
+    script's `quest` part again.
+- **Script and backup.** `Tools/blueprint_logic/harder_run_swim_quest.py [balance] [run] [swim] [quest] [--dry]`
+  makes all four changes in the open editor (not in Play) and skips what is already there.
+  `Saved/Backup_2026-12-06_balance_run_water_quest/` holds the Blueprints, input assets, Steam Input files and
+  scripts as they were, the Play tests (`tests/`, run with the engine's Python while the editor plays a level) and
+  five screenshots (`shots/`).
+- **Tested** in editor Play (no Blueprint errors in the log; the save slots and the settings file were restored).
+  - *Damage:* unblocked hits take 1.5, also from the Center's enemies themselves; a blocked hit and a hit inside the
+    moment of safety take nothing; a burning enemy's hit took 1.5 and then 0.75 three times, on three hits running.
+  - *Drops:* 4,000 calls of `DroneDrop`, on an enemy of each of the five strengths with and without the
+    low-Divinity net, left 5,599 pickups where the old rules give 11,322 (0.49; between 0.48 and 0.54 in each of
+    the ten cases); all 283 mobile enemies of the Center, defeated one by one, left 200 (old rules: 402.6); a Static
+    prism's roll gave its crystal 100 times in 100.
+  - *Run:* both inputs toggle it; 750 and 1500 cm/s measured; still on after a level was loaded again.
+  - *Water:* all 23 bindings of the 20 actions refused in the water and in the air after a water jump, with the
+    note; jump, swimming, pause, map and Logbook work; the same keys act on land; in the levels, the lanterns, the
+    Grove's link and Halcyon's reads were done with their real keys, on land and (refused) in the water.
+  - *Main quest:* the panel's text equals the table's in every state tried in the Center (the start to the currents)
+    and the Conclave (arrival to the way home, the pylons in any order); the table walked offline through all 14
+    levels; each of the 152 story rays placed in the saved levels has its row.
+- **Not tested or not done.** The main quest's panel was seen in Play in two of the 14 levels (the others by the
+  table alone). Steam Input was not tried in the Steam client. Running doubles the reach of a running jump: no
+  level was checked for a gap that should not be crossed that way. The weapon panel still shows the katana while
+  she swims. Not in the Steam build until it is packaged again.

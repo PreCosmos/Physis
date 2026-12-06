@@ -25,7 +25,7 @@
 		"english"
 		{
 			"title"		"Physis"
-			"description"		"Physis's own controls. Left stick: move; right stick: camera. Bottom face button: jump; right: parry or dodge; left: interact; top: Divinity Sense. Right bumper: light attack; right trigger: heavy attack. Left bumper: use the chosen ability; d-pad left and right: choose it; left trigger: scan. D-pad up: switch weapon; down: reload. Button left of centre: map; right of centre: pause. The back grips repeat the face buttons: R4 parry or dodge, R5 jump, L4 interact, L5 Divinity Sense."
+			"description"		"Physis's own controls. Left stick: move (click: run on or off); right stick: camera. Bottom face button: jump; right: parry or dodge; left: interact; top: Divinity Sense. Right bumper: light attack; right trigger: heavy attack. Left bumper: use the chosen ability; d-pad left and right: choose it; left trigger: scan. D-pad up: switch weapon; down: reload. Button left of centre: map; right of centre: pause. The back grips repeat the face buttons: R4 parry or dodge, R5 jump, L4 interact, L5 Divinity Sense."
 		}
 	}
 	"group"

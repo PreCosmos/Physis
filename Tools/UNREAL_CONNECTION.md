@@ -27,7 +27,8 @@ reloads the new project configuration.
 ```sh
 python3 Tools/unreal_mcp.py tools
 python3 Tools/unreal_mcp.py call list_toolsets
-python3 Tools/unreal_mcp.py call describe_toolset '{"toolset_name":"metahuman_toolset.metahuman.MetaHumanToolset"}'
+python3 Tools/unreal_mcp.py call describe_toolsets '{"toolset_names":["BlueprintToolsets.BlueprintToolset"]}'
+python3 Tools/unreal_mcp.py call describe_tools '{"tool_names":["BlueprintToolsets.BlueprintToolset.CompileBlueprint"]}'
 python3 Tools/unreal_mcp.py call call_tool '{"toolset_name":"editor_toolset.toolsets.scene.SceneTools","tool_name":"get_current_level","arguments":{}}'
 ```
 

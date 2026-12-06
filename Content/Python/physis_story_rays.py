@@ -21,10 +21,20 @@ place(level) runs in the editor with that level open (each level's scenario call
 op story_rays:<Level> on Saved/StoryRays/apply.sh places them in a saved level without a scenario run). It removes
 the level's earlier story rays and REPLACES (rays the green ones take over), then places one ray per step whose anchor
 it finds, and reports any it cannot find.
+
+QUESTS holds each step's line of the main quest (author, 2026-12-06: "make sure the current objective shown as the
+main quest follows the Green Ray indicators"): while a step's ray is lit the HUD's main quest shows that step's line,
+so the text and the rays cannot part (a Still Point's own objective used to replace the quest until the next step).
+BP_Physis.PhysisStory reads the lit rays four times a second and shows their lines in the steps' order; the table it
+walks is quest_rows(), written into it by Tools/blueprint_logic/harder_run_swim_quest.py (part quest: rerun it after
+a change here). No level holds any of this: a ray is found by its NeedToken and DoneToken.
 """
 import importlib
 
-import unreal
+try:
+    import unreal
+except ImportError:      # read outside the editor: QUESTS and quest_rows() need no editor (harder_run_swim_quest.py)
+    unreal = None
 
 CYLINDER = '/Engine/BasicShapes/Cylinder'
 LOOK = {'L_CenterOfTheUniverse': '/Game/Center/Materials/MI_DivinityRay_Story'}
@@ -250,6 +260,302 @@ STEPS = {
         ('The Edge', 'Scene Sat With Edgeseat', ',mn_edge,', ',mn_shown,'),
     ] + [('Make %d' % k, 'Scene Make %d' % k, ',mn_made%d,' % (k - 1) if k > 1 else ',mn_shown,', ',mn_made%d,' % k) for k in range(1, 6)],
 }
+
+# ---------------------------------------------------------------- the main quest's lines (2026-12-06)
+# What the HUD's main quest says while a step's ray is lit. An entry is one of:
+#   'text'               the line. '@NAME' is the level's own QUEST_NAME (physis_<level>_lore.py), '@Level:NAME'
+#                        another level's, and '@NAME.' its first sentence alone.
+#   (head, item)         one of several steps taken in any order: the head ('@NAME': the lore's sentence up to its
+#                        colon) shows once, and every ray still lit adds its own item under it.
+#   [(token, text), ..]  a step with stages under one ray: the text of the last stage whose token she holds; the
+#                        first stage's token is ''.
+# The words are the game's own: the lore's quests, cut at their colon where three places share a sentence. The
+# Center's are its Still Points' and fights' (physis_center_scenario.py), the Conclave's first line the director's
+# (conclave_logic.py), and the Edge's is what Divinity says there (physis_mneme_lore.py: "Go and sit in front of
+# them").
+REPEATERS = "Silence the Cipher's three Repeaters:"      # QUEST_FOUR names them in brackets, not after a colon
+QUESTS = {
+    'L_CenterOfTheUniverse': dict({
+        'Settle Shrine': [('', 'Reach the shrine at the heart of Choir Hollow.'),
+                          (',choir,', 'Step into the Settle Shrine and use Interact, then follow the green rays to the Stillstones. '
+                                      'Settle opens the thorns that guard them.')],
+        'Stillstone One': 'Find the Stillstone in Lantern Marsh. The stele at its edge knows the lantern order.',
+        'Stillstone Two': 'Thornveil. Use Settle to pass the thorns and find the Stillstone at their heart.',
+        'Stillstone Three': ('Climb the floating stair at the Glass Highlands spire for the last Stillstone. It comes only to one who '
+                             'carries the other two. Avoid the Sentinels, or test yourself against them.'),
+        # ',temple,' comes with the third stone wherever she stands (Scene Temple Keys asks only for the three), so
+        # the stair's thorns mark the stage: ',templethorn,' is Scene Temple Thorn 0's, given when she settles them.
+        'Temple of the First Light': [('', 'Return the three Stillstones to the Temple of the First Light. Settle the thorns that guard '
+                                           'its stair.'),
+                                      (',templethorn,', 'Reach the Heartbloom at the centre of the sanctum.'),
+                                      (',sanctum,', 'Take the Heartbloom from its pedestal.')],
+    }, **{name: '@%s:CURRENT' % name.split(' ')[0] for name, _need, _done in CURRENTS}),
+    'L_Conclave': {
+        'Kairos': 'Find Kairos at the Archive in the Commons, north of the Wellspring',
+        'Terrace Pylon': ('@PYLONS', 'on the Terraces'),
+        'Reservoir Pylon': ('@PYLONS', 'at the Reservoir'),
+        'Foundry Pylon': ('@PYLONS', 'in the Foundry'),
+        'Lightform Spire': '@SPIRE',
+        'Spire Crown': '@CROWN',
+        'Spindle Docks': '@DOCKS',
+        'Kairos Again': '@KAIROS',
+        'Way Home': '@DONE',
+    },
+    'L_Grove': {
+        'Thessaly': '@ARRIVE',
+        'The Graft': '@GRAFT',
+        'The Gully': '@GULLY',
+        'The Weir': 'Give the grove its water at the Weir, west',       # QUEST_LIFELINES, a line for each lifeline
+        'The Relay': 'Give the grove its light at the Relay, east',
+        'Array Gate': '@GATE',
+        'The Heartwood': '@CORE',
+        'The Warden': '@WARDEN',
+        'Director Voss': '@VOSS',
+        'Thessaly Again': '@THESSALY',
+        'Way Home': '@DONE',
+    },
+    'L_Arche': {
+        'Aeon': '@ARRIVE',
+        'The First Arch': '@ARCH',
+        'The Span': '@SPAN',
+        'Cistern Mirror': ('@MIRRORS', 'in the Cisterns'),
+        'Garden Mirror': ('@MIRRORS', 'in the Crystal Garden'),
+        'Gallery Mirror': ('@MIRRORS', 'in the Galleries'),
+        'The Veil': '@VEIL',
+        'The Sunderer': '@SUNDERER',
+        'Maruth': '@MARUTH',
+        'Aeon Again': '@AEON',
+        'Way Home': '@DONE',
+    },
+    'L_Halcyon': {
+        'Kairos': '@ARRIVE',
+        'The Clocktower': '@CLOCK',
+        'Harbour Bridge': '@BREACH',
+        'The Harbourmaster': ('@ECHOES', 'in the Drowned Quarter'),
+        'The Foreman': ('@ECHOES', 'in the Cannery Yards'),
+        'The Keeper': ('@ECHOES', 'on Lighthouse Point'),
+        'The Sea Gate': '@GATE',
+        'The Keel': '@KEEL',
+        'Commodore Marr': '@MARR',
+        'Kairos Again': '@KAIROS',
+        'Way Home': '@DONE',
+    },
+    'L_Hesper': {
+        'Aeon': '@ARRIVE',
+        'The Tuning Court': '@TUNING',
+        'The Choir Wall': '@WALL',
+        'The Low Bell': ('@BELLS', 'in the Reed Terraces'),
+        'The Middle Bell': ('@BELLS', 'in the Amber Galleries'),
+        'The High Bell': ('@BELLS', 'before the Watch Spire'),
+        'The Choir Gate': '@GATE',
+        'The Cantor': '@CANTOR',
+        'Vaelun': '@VAELUN',
+        'Aeon Again': '@AEON',
+        'Way Home': '@DONE',
+    },
+    'L_Morrow': {
+        'Edda': '@ARRIVE',
+        "Edda's Bench": '@BENCH',
+        'The Miller': '@MILLER',
+        'The Bridge Keeper': '@BRIDGE',
+        'The Schoolhouse': ('@THREE', 'at the Schoolhouse'),
+        'The Glider Field': ('@THREE', 'on the Glider Field'),
+        'The Telegraph House': ('@THREE', 'at the Telegraph House'),
+        'The Crest': '@CREST',
+        'The Unrisen': [('', '@MORNING'), (',mw_room3,', '@UNRISEN'), (',mw_still,', '@SIT')],
+        'Maren': '@MAREN',
+        'Edda Again': '@EDDA',
+        'Way Home': '@DONE',
+    },
+    'L_Asteria': {
+        'Aeon': '@ARRIVE',
+        'The Moonbridge': '@BRIDGE',
+        'The Moon Pools': ('@THREE', 'at the Moon Pools'),
+        'The Lantern Galleries': ('@THREE', 'in the Lantern Galleries'),
+        'The Watch Rock': ('@THREE', 'on the Watch Rock'),
+        'The Orrery': '@ORRERY',
+        'The Averted': [('', '@WITHIN'), (',as_room3,', '@AVERTED'), (',as_still,', '@SIT')],
+        'Caedra': '@CAEDRA',
+        'Aeon Again': '@AEON',
+        'Way Home': '@DONE',
+    },
+    'L_Threshold': {
+        'Aeon': '@ARRIVE',
+        "The Picket's Barricade": '@CUT',
+        'The Earthward Dock': ('@THREE', 'light the beacon of the Earthward Dock'),
+        'The Archeward Dock': ('@THREE', 'light the beacon of the Archeward Dock'),
+        "The Mast's Lamp": ('@THREE', "light the Mast's lamp"),
+        'The Observatory': [('', '@GALLERY'), (',th_open,', '@TABLE'), (',th_rk1,', '@MAREN'), (',th_rk2,', '@ROOM'), (',th_rk3,', '@ANSWER'),
+                            (',reckoning,', '@AEON')],
+        'Way Home': '@DONE',
+    },
+    'L_Ardent': {
+        'Commodore Marr': '@ARRIVE',
+        'The Rent': '@RENT',
+        'The Pan Draw': ('@DRAWS', 'the Pan Draw on the White Pan'),
+        'The Quarry Draw': ('@DRAWS', 'the Quarry Draw'),
+        'The Yard Draw': ('@DRAWS', 'the Yard Draw under the cell shed'),
+        'The Kiln': [('', '@GATE'), (',ad_forge,', '@BEAM'), (',ad_crown,', '@CRUCIBLE')],
+        'Calder': '@CALDER',
+        'Marr at the Gate': '@MARR',
+        'Way Home': '@DONE',
+    },
+    'L_Aithra': {
+        'Vaelun': '@ARRIVE',
+        'The Spate': '@SPATE',
+        'The Cistern Anchor': ('@ANCHORS', 'in the Cistern of the Mirror Court'),
+        'The Theatre Anchor': ('@ANCHORS', 'on the stage of the Theatre of Winds'),
+        'The Chime Anchor': ('@ANCHORS', 'under the Chime Hall'),
+        'The Eye': [('', '@GATE'), (',ai_eye,', '@BOLT'), (',ai_crown,', '@THUNDERHEAD')],
+        "The Keeper's Room": [('', '@SAREL'), (',ai_sarel,', '@KEYSTONE')],
+        'Vaelun at the Gate': '@VAELUN',
+        'Way Home': '@DONE',
+    },
+    # While a Repeater sounds the Adjutant cannot be stopped: its ray says so in a line ("The Cipher mends the
+    # Adjutant."), and the Repeaters still lit say which are left.
+    'L_Fallow': {
+        'Cassian': '@ARRIVE',
+        'The Cut': '@CUT',
+        'The Lido Repeater': (REPEATERS, 'on the Rock in the Lido'),
+        'The Bowl Repeater': (REPEATERS, 'on the stage of the Bowl'),
+        'The Station Repeater': (REPEATERS, 'on the signal cabin at Central Station'),
+        'The Mast': 'Stop the four horns on the Mast',
+        'The Adjutant': [('', '@GATE'), (',fa_seen,', '@FEED.'), (',fa_quiet,', '@ADJUTANT')],
+        'The Assembly': [('', '@ROTH'), (',fa_roth,', '@CIPHER')],
+        'Cassian at the Gate': '@CASSIAN',
+        'Way Home': '@DONE',
+    },
+    'L_Eschatia': {
+        'Aeon': '@ARRIVE',
+        'The Watch': [('', '@CLIMB'), (',es_t4,', '@SIT')],
+        'The Keystone Court': [('', '@WARDER'), (',warder,', '@KEY')],
+        'The Stack': ('@BOUNDS', "the Stack (from the Watch's east rim)"),
+        'The Tarn': ('@BOUNDS', 'the Tarn (second terrace, west)'),
+        'The Hanging Bound': ('@BOUNDS', 'the Hanging Bound (first terrace, east)'),
+        'The Closing Stone': '@CLOSE',
+        'Aeon at the Landing': '@AEON',
+        'Way Home': '@DONE',
+    },
+    'L_Mneme': dict({
+        'Cassian': '@ARRIVE',
+        'The Rift': '@RIFT',
+        'The Hold': ('@ROOTS', 'the Hold (the Petrel, east)'),
+        'The Ward': ('@ROOTS', 'the Ward (the Mirror, west)'),
+        'The Engine Deck': [('', '@KEEL'), (',mn_deck,', '@SURETY')],
+        'The Heart': [('', '@SIT'), (',mn_sat,', '@WEIGHT'), (',mn_all,', '@AFTER')],
+        'Kairos': '@AFTER',
+        'The Memorial': [('', '@MEMORIAL'), (',mn_cassian_m,', '@STONE')],
+        'The Middle of the Ring': '@EDGE',
+        'The Edge': 'Go and sit in front of them',
+    }, **{'Make %d' % k: '@MAKE' for k in range(1, 6)}),
+}
+QUEST_LINE = 62          # a HUD line, as the scenarios wrap theirs (physis_aaa_tools.wrap_text)
+QUEST_ITEM = '- '        # before each item under a head
+QUEST_BLOCK = '$'        # between a row's blocks (a head, then its item): a block already shown is not shown again
+
+
+def quest_wrap(text):
+    """HUD lines, '~' between them: each line of TEXT broken at QUEST_LINE characters."""
+    out = []
+    for part in text.split('~'):
+        line, count = [], 0
+        for word in part.split(' '):
+            if count and count + 1 + len(word) > QUEST_LINE:
+                out.append(' '.join(line))
+                line, count = [], 0
+            line.append(word)
+            count += len(word) + (1 if count else 0)
+        out.append(' '.join(line))
+    return '~'.join(out)
+
+
+def quest_lore(level):
+    return importlib.import_module('physis_%s_lore' % level[2:].lower())
+
+
+def quest_text(level, text):
+    """A text of QUESTS in full: '@NAME', '@Level:NAME' and '@NAME.' read from the lore."""
+    if not text.startswith('@'):
+        return text
+    name, first = (text[1:-1], True) if text.endswith('.') else (text[1:], False)
+    if ':' in name:
+        level, name = name.split(':')
+        level = 'L_' + level
+    value = getattr(quest_lore(level), 'QUEST_' + name)
+    return value.split('. ')[0] + '.' if first else value
+
+
+def quest_stages(level, entry):
+    """[(token, lines), ...] of one step, its first stage first."""
+    if isinstance(entry, tuple):
+        head, item = entry
+        text = quest_text(level, head)
+        if head.startswith('@'):
+            text = text[:text.index(':') + 1]
+        stages = [('', quest_wrap(text) + QUEST_BLOCK + quest_wrap(QUEST_ITEM + item))]
+    else:
+        if isinstance(entry, str):
+            entry = [('', entry)]
+        if entry[0][0] != '':
+            raise ValueError('%s: the first stage of %r needs no token' % (level, entry))
+        stages = [(token, quest_wrap(quest_text(level, text))) for token, text in entry]
+    for _token, lines in stages:
+        if lines.count(QUEST_BLOCK) != (1 if isinstance(entry, tuple) else 0):
+            raise ValueError('%s: a quest text holds %r, which stands between a head and its item: %r' % (level, QUEST_BLOCK, lines))
+    return stages
+
+
+def quest_rows():
+    """[(key, token, lines), ...] for BP_Physis.PhysisStory. key is a ray's NeedToken, '>' and its DoneToken. A step
+    with stages has a row for each, the last stage first: the first row whose token she holds (or that has none) is
+    the one shown. lines are a row's blocks, QUEST_BLOCK between them, each block its HUD lines with '~' between.
+    Raises on a step without a line, a line without a step, or two steps with the same tokens."""
+    rows, seen = [], {}
+    for level, steps in STEPS.items():
+        quests = QUESTS.get(level, {})
+        strays = sorted(set(quests) - {step[0] for step in steps})
+        if strays:
+            raise ValueError('%s: QUESTS names no step of STEPS: %s' % (level, strays))
+        for title, _anchor, need, done in steps:
+            if title not in quests:
+                raise ValueError('%s: the step %r has no quest line' % (level, title))
+            key = need + '>' + done
+            if key in seen:
+                raise ValueError('%s %r and %s %r have the same tokens' % ((level, title) + seen[key]))
+            seen[key] = (level, title)
+            rows += [(key, token, lines) for token, lines in reversed(quest_stages(level, quests[title]))]
+    return rows
+
+
+def quest_known():
+    """Every text of the main quest as one plain line each: QUESTS' own and every QUEST_* of the levels' lore. A Still
+    Point whose objective is one of these adds nothing to the main quest; PhysisStory shows the others under it."""
+    known = {lines.replace(QUEST_BLOCK, '~').replace('~', ' ') for _key, _token, lines in quest_rows()}
+    for level in STEPS:
+        try:
+            lore = quest_lore(level)
+        except ImportError:      # the Center has no lore of quests
+            continue
+        known |= {value for name, value in vars(lore).items() if name.startswith('QUEST_') and isinstance(value, str)}
+    return sorted(known)
+
+
+def quest_goal(level, flags):
+    """The main quest PhysisStory shows in LEVEL for FLAGS (',a,b,'), as its lines: what the Blueprint does, here to
+    read a table before it is written into the game."""
+    lit = set()
+    for _title, _anchor, need, done in STEPS[level]:
+        if all(',%s,' % token in flags for token in need.split(',') if token) and not any(part in flags for part in done.split('|')):
+            lit.add(need + '>' + done)
+    out, have, blocks = [], set(), []
+    for key, token, lines in quest_rows():
+        if key in lit and key not in have and (not token or token in flags):
+            have.add(key)
+            for block in lines.split(QUEST_BLOCK):
+                if block not in blocks:      # a head three places share, or two rays with one line, shows once
+                    blocks.append(block)
+                    out += block.split('~')
+    return out
 
 
 def _sub():
