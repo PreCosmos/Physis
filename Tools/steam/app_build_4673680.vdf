@@ -1,7 +1,7 @@
 "AppBuild"
 {
 	"AppID" "4673680"
-	"Desc" "Physis 1.0.0 - Still Point rings at the Center of the Universe, story ray fixes (Grove, Hesper, Mneme), Linux and Windows"
+	"Desc" "Physis 1.0.0 - quest hints in seven levels (Mneme, Conclave, Threshold, Asteria, Ardent, Fallow, Center), side quest directions, Linux and Windows"
 	"ContentRoot" "../../Build/"
 	"BuildOutput" "../../Build/SteamOutput/"
 	"SetLive" ""

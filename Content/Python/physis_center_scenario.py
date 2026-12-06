@@ -27,6 +27,7 @@ import random
 import unreal
 
 import physis_gameplay_tools as game
+import physis_quest_hints
 import physis_story_rays
 from physis_aaa_tools import set_props, wrap_text
 from physis_center_lore import CENTER_SCANS, CENTER_TUTORIALS, ENEMY_ENTRIES, FAUNA_SCANS, GRASS_SCAN, KIND_ENTRIES, PUZZLE_SCANS, center_entries
@@ -621,6 +622,57 @@ def still_rings(p):
     return rings
 
 
+# Thornveil's heart (author, 2026-12-04: "How does the Thornveil item to progress the story gets unlocked? I see no
+# scan, no info in general and I defeated all the golden enemies and the item remains locked."). Stillstone Two needs
+# nothing but Settle: the ten crystal thorns round its dais give way within 17 m of a Settle (BP_SettleBarrier), and
+# its guardians' fight opens nothing. The only word of it was the Thornveil Still Point's objective, 225 m off, and the
+# Choir fight's next goal still sent her to the shrine she had used. Now the Thorn Barrier entry stands on four sides
+# of the ring, a strip over it is worded to stay true on every visit (before Settle, after it, after the stone), the
+# fight's end says it, and the Choir fight's next goal reaches past the shrine.
+THORNVEIL_HEART = (40000, 44000)
+THORNVEIL_RING = 1900  # the thorns' radius (cm)
+THORNVEIL_HINT = ("Thornveil's heart: a ring of crystal thorns closes it, and only Settle opens it. Stand beside the thorns "
+                  "and use Settle (V / |LB|); the shrine in Choir Hollow teaches it.")
+THORNVEIL_FIGHT_DONE = 'The Thornveil guardians fall still. The thorns at the heart give way only to Settle: stand beside them and use it.'
+CHOIR_NEXT = ('Step into the Settle Shrine and use Interact, then follow the green rays to the Stillstones. Settle opens the '
+              'thorns that guard them.')
+
+
+def thornveil_hints(p):
+    """The Thorn Barrier scan tag 4.5 m outside the heart's ring on its four sides, and a strip over the ring and 8 m
+    round it (BP_TutorialTrigger at scale 9: 54 m square). Replaces earlier ones, so it also runs on the saved level."""
+    for actor in sub().get_all_level_actors():
+        if actor.get_actor_label().startswith(('Scene Story Thorn Barrier Heart ', 'Scene Tutorial Thornveil Heart')):
+            sub().destroy_actor(actor)
+    hx, hy = THORNVEIL_HEART
+    thorn = next(row for row in CENTER_SCANS if row[1] == 'Thorn Barrier')
+    for k, bearing in enumerate((225, 315, 45, 135)):
+        a = math.radians(bearing)
+        x, y = hx + math.cos(a) * (THORNVEIL_RING + 450), hy + math.sin(a) * (THORNVEIL_RING + 450)
+        tag = p.scan(thorn[0], thorn[1], thorn[2], p.at(x, y, 250), thorn[4])
+        tag.set_actor_label('Scene Story Thorn Barrier Heart %d' % k)
+    p.hint('Thornveil Heart', hx, hy, THORNVEIL_HINT, (9, 9, 3))
+
+
+def thornveil_patch():
+    """Puts the Thornveil hints and the two fights' new texts into the open Center without a scenario run (the
+    scenario's place() does the same). Returns what it set."""
+    import physis_center_tools
+    thornveil_hints(Place(physis_center_tools.Ground()))
+    out = {}
+    for actor in sub().get_all_level_actors():
+        label = actor.get_actor_label()
+        if label == 'Scene Thornveil Fight':
+            set_props(actor, Message=THORNVEIL_FIGHT_DONE)
+            out[label] = actor.get_editor_property('Message')
+        elif label == 'Scene Choir Fight':
+            set_props(actor, NextGoal=CHOIR_NEXT)
+            out[label] = actor.get_editor_property('NextGoal')
+        elif label.startswith(('Scene Story Thorn Barrier Heart ', 'Scene Tutorial Thornveil Heart')):
+            out[label] = [round(v) for v in actor.get_actor_location().to_tuple()]
+    return out
+
+
 def place(ground):
     ready()
     clear()
@@ -776,7 +828,7 @@ def place(ground):
         a = k / 10 * 2 * math.pi
         level = 3 if k % 5 < 2 else 2
         p.enemy(level, 'Choir Guard %d' % k, -15000 + math.cos(a) * (3500 + 900 * (k % 2)), 56000 + math.sin(a) * (3500 + 900 * (k % 2)), 204)
-    p.encounter('Choir Fight', -15000, 56000, 204, ',choir,', 'The Hollow falls silent. Every stone holds its note. The shrine is waiting.', 'Step into the Settle Shrine and use Interact.',
+    p.encounter('Choir Fight', -15000, 56000, 204, ',choir,', 'The Hollow falls silent. Every stone holds its note. The shrine is waiting.', CHOIR_NEXT,
                 'Defeat the golden guardians of the Hollow', 5500.0)
     p.mesh('Settle Shrine Ring', 'SM_CA_Shrine', (-15000, 56000, 0), (0, 0, 0), 1.0, 'Choir')
     p.switch('Settle Shrine', (-15000, 56000, 50), 0, 'SM_CT_Crystal1', Need=',choir,', Give=',settle,',
@@ -789,12 +841,13 @@ def place(ground):
 
     # ---- Thornveil: Settle opens the thorns and closes the wounds; Stillstone 2 lies at the heart.
     p.check('Thornveil', 26000, 26000, 'Thornveil. Use Settle to pass the thorns and find the Stillstone at their heart.')
-    hx, hy = 40000, 44000
+    hx, hy = THORNVEIL_HEART
     for k in range(10):
         a = k / 10 * 2 * math.pi
-        p.barrier('Heart Thorn %d' % k, hx + math.cos(a) * 1900, hy + math.sin(a) * 1900, math.degrees(a))
+        p.barrier('Heart Thorn %d' % k, hx + math.cos(a) * THORNVEIL_RING, hy + math.sin(a) * THORNVEIL_RING, math.degrees(a))
     p.mesh('Heart Dais', 'SM_CA_Platform', p.at(hx, hy, 40), (0, 0, 0), (1.6, 1.6, 1), 'Thornveil')
     p.relic('Stillstone Two', p.at(hx, hy, 220), ',stone2,', 'Stillstone recovered. The thorns remember they were never walls.')
+    thornveil_hints(p)
     p.light('Heart Glow', p.at(hx, hy, 600), (1, .45, .7), 9000, 2600)
     for k, (wx2, wy2) in enumerate(((31500, 33000), (34500, 37500), (36000, 31000))):
         p.wound('Thornveil %d' % k, wx2, wy2, 900, ',wound%d,' % k)
@@ -804,7 +857,7 @@ def place(ground):
         p.enemy(3 if k % 2 == 0 else 2, 'Thorn Guard %d' % k, hx + math.cos(a) * r, hy + math.sin(a) * r, 205)
     # No count line here: Stillstone Two lies at the fight's centre, and the count would replace the main quest's
     # guidance while she takes it (review, 2026-11-08). Its guardians stay gold.
-    p.encounter('Thornveil Fight', hx, hy, 205, ',thornfight,', 'The Thornveil guardians fall still.', '')
+    p.encounter('Thornveil Fight', hx, hy, 205, ',thornfight,', THORNVEIL_FIGHT_DONE, '')
     p.cage('Echo Cache Thornveil', 30000, 46000, ',cache6,', 'Echo Cache absorbed. Divinity +60.')
     p.grass('Thornveil Capsule', 28000, 29000)
 
@@ -927,6 +980,7 @@ def place(ground):
         PUZZLE_SITES.append((title, x, y))
     divinity_rays(p)
     physis_story_rays.place('L_CenterOfTheUniverse')  # the main story's green rays, after every step they stand over
+    physis_quest_hints.place('L_CenterOfTheUniverse')  # hints at the quests' obstacles (physis_quest_hints.py)
     wilderness(p)
     grass_fields(p)
 

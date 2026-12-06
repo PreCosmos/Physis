@@ -124,7 +124,7 @@ PEOPLE = (
     ('CorinH', 'Corin Vell', 'Corin', 'am_eric', 'human', CORIN_SPOT, 250, '', ',mw_crew,',
      ('Corin Vell. I keep the dam, or I did. I walked out of the Hold that morning, when the Lull came on. My crew did not.',
       'They are in the old ice house, the three of them, Stilled at the door. I tried to wake them. I shouted. I am an engineer; I thought it was a matter of volume.',
-      'If what Edda says about you is true, would you go and sit with them? Up the lane past the orchards, south-east.'),
+      'If what Edda says about you is true, would you go and sit with them? Up the lane past the orchards, east.'),
      (('What is the Lull?', ('The Hold\'s cold engine. It kept the Front\'s stores frozen. Maren turned it on the whole valley. It should not be able to do that. Nothing should be able to do that.',)),),
      ',corin,', '', {}),
     ('CorinThanks', 'Corin Vell', 'Corin', 'am_eric', 'human', CORIN_SPOT, 250, ',mw_crew,', '',

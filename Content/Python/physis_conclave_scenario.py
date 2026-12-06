@@ -33,6 +33,7 @@ import sys
 
 import unreal
 
+import physis_quest_hints
 import physis_story_rays
 
 import physis_conclave_plan as plan
@@ -1801,6 +1802,7 @@ def place(ground=None):
     tutorials(p)
     rays = divinity_rays(p)
     story_rays = physis_story_rays.place(LEVEL)  # the main story's green rays (physis_story_rays.py)
+    physis_quest_hints.place(LEVEL)  # hints at the quests' obstacles (physis_quest_hints.py)
     sound_scape(p)
     residents(p)
     arrival_off()

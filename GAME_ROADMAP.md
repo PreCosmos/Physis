@@ -3582,3 +3582,81 @@ asked for the same in the Center.
   saved level read back headless (eight rings and glows where placed, no grass on them, `TestArrival` off,
   checkpoints unchanged). Not played on foot; not in the Steam build until it is packaged again. Backups:
   `Saved/StillRings/backup`.
+
+## Thornveil's thorns explained (2026-12-04)
+
+The author: "How does the Thornveil item to progress the story gets unlocked? I see no scan, no info in general and I
+defeated all the golden enemies and the item remains locked."
+
+- **How it works (unchanged).** Stillstone Two needs nothing but Settle. The ten crystal thorns round its dais give way
+  within 17 m of a Settle (10 Divinity); then she walks onto the dais and into the stone. The gold guardians' fight
+  opens nothing. Checked in Play with the author's progress: three thorns gave way, and the stone was taken.
+- **Why nobody could tell.** The thorns at the heart had no scan entry. The only words were the Thornveil Still
+  Point's objective, 225 m away (the author never reached that Still Point). The quest after the Choir fight, "Step
+  into the Settle Shrine and use Interact.", stayed after Settle was learned.
+- **Added.**
+  - **Scan.** The Thorn Barrier entry ("Stand close and use Settle…") on four sides of the ring.
+  - **Hint strip.** Over the ring and 8 m round it, worded to stay true on every visit: "Thornveil's heart: a ring of
+    crystal thorns closes it, and only Settle opens it. Stand beside the thorns and use Settle (V / |LB|); the shrine
+    in Choir Hollow teaches it."
+  - **Fight's end.** The Thornveil fight now ends with "…The thorns at the heart give way only to Settle: stand beside
+    them and use it."
+  - **Next goal.** The Choir fight's next goal now reads "…then follow the green rays to the Stillstones. Settle opens
+    the thorns that guard them."
+  - **Code.** `thornveil_hints()` and `thornveil_patch()` in `Content/Python/physis_center_scenario.py`; the Center
+    was patched and saved without a scenario run.
+- **Checked** in Play: the strip shows as she nears the thorns, and the visor marks them. A save that already holds the
+  old next goal keeps it until another objective replaces it. Not in the Steam build until it is packaged again.
+
+## Quest hints (2026-12-04)
+
+The author: "Please check all levels that all hints for side quests and quests are properly and completely given."
+After Thornveil (the section above), the question is the same everywhere: can a quest bring her to something she must
+open, or a place she must find, with nothing there to say how or where?
+
+- **How it was checked** (`Saved/QuestHints`): `dump_all.sh` read every quest and hint actor of all 15 levels
+  (headless, read-only); `analyze.py` wrote a fact sheet per level (`sheets/`: the QUEST texts and whether anything
+  sets them, NPC, Still Point, fight and lock texts, story rays, every gate with the hints near it, and each side quest:
+  giver, thanks, item or places, distance and direction from the giver, the nearest map name); `gates.py` listed every
+  ability gate (barricades, thorns, lattices, sockets, the tone, weaves, traces, the Stilled, link knots) with no hint
+  that names its ability within 40 m (`gates.txt`). Each flagged gate was then read against its level: the levels'
+  convention is a hint strip where the level first asks for an ability, and the area's Still Point objective.
+- **Found and fixed: gates with nothing at them** (`Content/Python/physis_quest_hints.py`, applied to the saved levels
+  by `Saved/QuestHints/apply.sh`; every scenario calls it after its story rays):
+  - *Mneme* had no ability strips at all (only The Weight). Now: the Rift (the survey's gantry: Trace Reading; the
+    Vigil's span: Reweave), the Hold (gangway, the Watch's lattice, the Order's barricade), the Ward (the walk; the
+    Stay's light and the hold carried to the Ringstone), the Edge (Sit With: the quest there still says "step into
+    it"), and the Fulmar (the side quest names it; the map does not).
+  - *The Conclave:* the AL barricades ringing the Reservoir Pylon and the seed pod had no hint; the only AL Barricade
+    scan was on the Terraces, and the pylons go in any order. A strip and four AL Barricade tags at the island, four
+    tags round Ilex's workshop.
+  - *Ardent:* the Kiln Guard's barricade strip stood at the Kiln tower, the end of the level; the Pan Draw's barricade
+    (the first Draw named) had none. A strip at the Pan Draw.
+  - *Fallow:* the Mast can be done before any Repeater (whose strips teach each ability): a strip at its foot naming
+    the five.
+  - *The Threshold:* the Mast can come before the docks: a strip at its burned stair (Trace Reading, then the Cordon's
+    lattice). The First Night's log-plates (Settle, Dissonance, Trace Reading in one room): a strip.
+  - *Asteria:* the only Sit With strip was at the Moon Pools; Corrah (Galleries) and Hollin (Watch Rock) can be
+    first. The same strip by each.
+  - *The Center:* two Thorn Barrier tags at the Temple stair's thorns, as Thornveil's.
+  - New strips are text only in the levels' own form; new tags copy a scan the level already has, so their voice and
+    Logbook entry exist (every scan in the game is voiced: do not add new scan titles without a voice).
+- **Found and fixed: directions that were wrong.** The Side Quests page (`physis_side_quests.py`, rebuilt into
+  BP_PhysisHUD by `Tools/blueprint_logic/side_quests.py`): *The Crew in the Ice House* said south-east (the ice house
+  is due east of the Mill House, 99 degrees), and Corin said so aloud: his line is now "east", re-voiced (Kokoro) and
+  patched into Morrow (`Saved/Sweep/text`: changes.json row 165, changes.md); *The City Before* said south-west of the
+  square (the three places are due west, as Maren says); *The First Four Minutes* now says where the Fulmar is
+  (south-east of the Field).
+- **Checked and left as they are.** Every main QUEST text is set by something (Conclave QUEST_SPIRE by
+  `sweep_fixes.py`; Arche QUEST_VEIL never shows, because the Veil opens the moment the third Mirror is turned and
+  the HUD goes straight to the Sunderer). All 31 side quests have a giver, a thanks and their items or places where
+  the page says (the Threshold's thanks are found by MetKey); every read place has a silver light. The remaining flags
+  in `gates.txt` are gates whose ability the same level teaches with a strip earlier on the same quest (Mneme's Keel
+  after both Roots, Aithra's Spire and Ardent's tower after their three anchors or draws, Eschatia's Bounds after the
+  climb), or whose area objective says it (Halcyon's reads, the Grove's links, Hesper's bells, Morrow's Stilled).
+- **Tested** in editor Play: all 26 new strips and tags in place; the strips show where she reaches each obstacle
+  (Mneme's nine on screen, the others by overlap and the HUD's text); the Side Quests page shows the three new
+  texts. The save slots were restored.
+- **Released** to Steam the same day (the author asked) as BuildID 27147760: both builds packaged from the same
+  project state (Windows in WinBoat at 24 GB, then Linux); each depot changed only its game packages (Linux 109 MB,
+  Windows 114 MB). The upload does not set it live; the author does.

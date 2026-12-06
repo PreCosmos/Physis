@@ -39,6 +39,7 @@ import types
 
 import unreal
 
+import physis_quest_hints
 import physis_story_rays
 
 import physis_threshold_lore as lore
@@ -854,6 +855,7 @@ def place(ground, save=True):
     tutorials(p)
     rays = base.divinity_rays(p)
     story_rays = physis_story_rays.place(LEVEL)  # the main story's green rays (physis_story_rays.py)
+    physis_quest_hints.place(LEVEL)  # hints at the quests' obstacles (physis_quest_hints.py)
     sounds = sound_scape(p)
     raised = p.fit()
     arrival_off()
